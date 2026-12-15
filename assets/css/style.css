@@ -1543,6 +1543,25 @@ tr:hover td { background: rgba(255,107,53,0.03); }
 .order-meta span { display: inline-flex; gap: 6px; align-items: center; }
 .order-total { color: var(--dark); font-weight: 600; }
 
+/* Order bill breakdown */
+.order-bill { margin: 4px 0 16px; }
+.order-bill-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  font-size: 0.9rem;
+  color: var(--gray);
+}
+.order-bill-row.total {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 2px solid var(--border);
+  color: var(--dark);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
 /* Admin order details */
 .order-detail-panel { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow); padding: 24px; margin-bottom: 24px; }
 .order-detail-panel .order-header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }

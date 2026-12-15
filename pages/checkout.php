@@ -20,8 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   if (empty($phone) || empty($address)) {
     $error = 'Please provide a phone number and delivery address.';
   } else {
-    $orderId = dbInsert("INSERT INTO orders (user_id, total, status, payment_method, delivery_address, phone, notes) VALUES (?, ?, 'pending', 'cod', ?, ?, ?)",
-      [$_SESSION['user_id'], $total, $address, $phone, $notes]);
+    $orderId = dbInsert("INSERT INTO orders (user_id, total, delivery_fee, status, payment_method, delivery_address, phone, notes) VALUES (?, ?, ?, 'pending', 'cod', ?, ?, ?)",
+      [$_SESSION['user_id'], $total, DELIVERY_FEE, $address, $phone, $notes]);
 
     if ($orderId) {
       foreach ($items as $item) {

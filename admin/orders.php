@@ -73,7 +73,11 @@ if ($viewId > 0) {
               <?php endforeach; ?>
             </tbody>
           </table>
-          <p style="text-align:right;margin-top:12px;font-size:1.1rem;"><strong>Total: <?php echo CURRENCY; ?><?php echo number_format($viewOrder['total'], 2); ?></strong></p>
+          <p style="text-align:right;margin-top:12px;font-size:0.95rem;color:var(--gray);">
+            Item Subtotal: <?php echo CURRENCY; ?><?php echo number_format($viewOrder['total'] - $viewOrder['delivery_fee'], 2); ?><br>
+            Delivery Charge: <?php echo CURRENCY; ?><?php echo number_format($viewOrder['delivery_fee'], 2); ?>
+          </p>
+          <p style="text-align:right;margin-top:6px;font-size:1.1rem;"><strong>Final Bill: <?php echo CURRENCY; ?><?php echo number_format($viewOrder['total'], 2); ?></strong></p>
         </div>
       </div>
     </div>

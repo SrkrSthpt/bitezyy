@@ -63,11 +63,25 @@ $steps = orderStatusSteps();
         <?php endforeach; ?>
       </div>
 
+      <div class="order-bill">
+        <div class="order-bill-row">
+          <span>Item Subtotal</span>
+          <span><?php echo CURRENCY; ?><?php echo number_format($order['total'] - $order['delivery_fee'], 2); ?></span>
+        </div>
+        <div class="order-bill-row">
+          <span>Delivery Charge</span>
+          <span><?php echo CURRENCY; ?><?php echo number_format($order['delivery_fee'], 2); ?></span>
+        </div>
+        <div class="order-bill-row total">
+          <span>Final Bill</span>
+          <span><?php echo CURRENCY; ?><?php echo number_format($order['total'], 2); ?></span>
+        </div>
+      </div>
+
       <div class="order-meta">
         <span><i class="fas fa-calendar"></i> <?php echo date('M d, Y h:i A', strtotime($order['created_at'])); ?></span>
         <span><i class="fas fa-money-bill-wave"></i> Cash on Delivery</span>
         <span><i class="fas fa-map-marker-alt"></i> <?php echo htmlspecialchars($order['delivery_address']); ?></span>
-        <span class="order-total"><i class="fas fa-receipt"></i> Total: <?php echo CURRENCY; ?><?php echo number_format($order['total'], 2); ?></span>
       </div>
     </div>
     <?php endforeach; ?>
