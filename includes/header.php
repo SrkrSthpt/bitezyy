@@ -26,6 +26,7 @@
       <?php if (isAuthenticated()): ?>
         <li><a href="<?php echo SITE_URL; ?>/pages/cart.php"><i class="fas fa-shopping-cart"></i> Cart <span id="cart-count" class="cart-badge"><?php echo cartCount(); ?></span></a></li>
         <li><a href="<?php echo SITE_URL; ?>/pages/orders.php"><i class="fas fa-truck"></i> My Orders</a></li>
+        <li><a href="<?php echo SITE_URL; ?>/pages/change-password.php"><i class="fas fa-key"></i> Password</a></li>
         <?php if (isAdmin()): ?>
           <li><a href="<?php echo SITE_URL; ?>/admin/index.php"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
         <?php endif; ?>

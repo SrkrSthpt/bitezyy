@@ -6,6 +6,7 @@ A simple, complete food ordering web app built with **HTML, CSS, JavaScript, PHP
 
 - **Nearby restaurants** — browse restaurants with location, phone and menus
 - **User registration and login** — secure password hashing and sessions
+- **Change password** — logged-in customers can update their password
 - **Food browsing and searching** — search by dish, description or restaurant; filter by category
 - **Food category management** — admins create, edit and delete categories with icons
 - **Shopping cart** — session-based cart with quantity updates and live totals
