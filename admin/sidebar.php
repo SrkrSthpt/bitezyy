@@ -1,4 +1,10 @@
-<?php $currentPage = basename($_SERVER['PHP_SELF']); ?>
+<?php
+if (!defined('SITE_URL')) {
+  http_response_code(403);
+  exit('Forbidden');
+}
+$currentPage = basename($_SERVER['PHP_SELF']);
+?>
 <div class="admin-sidebar">
   <h3><i class="fas fa-utensils"></i> Bitezyy Admin</h3>
   <a href="index.php" class="<?php echo $currentPage === 'index.php' ? 'active' : ''; ?>"><i class="fas fa-chart-pie"></i> Dashboard</a>
