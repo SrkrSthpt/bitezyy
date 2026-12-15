@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', function() {
   initForms();
   initModals();
   initProgressBars();
+  initCollapsibleSections();
 });
 
 function initNavbar() {
@@ -280,6 +281,21 @@ function initProgressBars() {
         : (completedIdx / steps.length) * 100;
       fill.style.width = pct + '%';
     }, 500);
+  });
+}
+
+function initCollapsibleSections() {
+  document.querySelectorAll('details[data-collapse-key]').forEach(details => {
+    const key = 'bitezyy-collapse-' + details.dataset.collapseKey;
+    let saved = null;
+    try { saved = localStorage.getItem(key); } catch (e) { /* storage unavailable */ }
+
+    if (saved === 'open') details.open = true;
+    if (saved === 'closed') details.open = false;
+
+    details.addEventListener('toggle', () => {
+      try { localStorage.setItem(key, details.open ? 'open' : 'closed'); } catch (e) { /* ignore */ }
+    });
   });
 }
 

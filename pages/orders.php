@@ -1,11 +1,52 @@
 <?php require_once __DIR__ . '/../includes/db.php';
 if (!isAuthenticated()) redirect('/pages/login.php');
 
+// Customer confirms the order arrived at their doorstep.
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_delivered'])) {
+  $orderId = (int)($_POST['order_id'] ?? 0);
+  $existingResult = $orderId > 0
+    ? dbQuery("SELECT id, status FROM orders WHERE id = ? AND user_id = ?", [$orderId, $_SESSION['user_id']])
+    : null;
+  $existingOrder = $existingResult ? $existingResult->fetch_assoc() : null;
+  if ($existingOrder && $existingOrder['status'] === 'out_for_delivery') {
+    dbQuery("UPDATE orders SET status = 'delivered' WHERE id = ? AND user_id = ?", [$orderId, $_SESSION['user_id']]);
+    redirect('/pages/orders.php?received=' . $orderId);
+  }
+  redirect('/pages/orders.php');
+}
+
 $ordersResult = dbQuery("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC", [$_SESSION['user_id']]);
 $ordersList = $ordersResult ? $ordersResult->fetch_all(MYSQLI_ASSOC) : [];
 
 $statusMap = ['pending' => 0, 'preparing' => 1, 'out_for_delivery' => 2, 'delivered' => 3];
 $steps = orderStatusSteps();
+
+// Each status gets its own section on the page.
+$statusSections = [
+  'pending'          => ['label' => 'Pending Orders',    'icon' => 'fa-clock',        'badge' => 'primary',   'empty' => 'No pending orders.'],
+  'preparing'        => ['label' => 'Preparing Orders',  'icon' => 'fa-fire',         'badge' => 'secondary', 'empty' => 'No orders being prepared.'],
+  'out_for_delivery' => ['label' => 'On the Way',        'icon' => 'fa-motorcycle',   'badge' => 'info',      'empty' => 'No orders on the way.'],
+  'delivered'        => ['label' => 'Delivered Orders',  'icon' => 'fa-check-circle', 'badge' => 'success',   'empty' => 'No delivered orders yet.'],
+  'cancelled'        => ['label' => 'Cancelled Orders',  'icon' => 'fa-times-circle', 'badge' => 'danger',    'empty' => 'No cancelled orders.'],
+];
+
+$statusGroups = [];
+foreach ($statusSections as $status => $section) {
+  $statusGroups[$status] = [];
+}
+foreach ($ordersList as $order) {
+  if (isset($statusGroups[$order['status']])) {
+    $statusGroups[$order['status']][] = $order;
+  }
+}
+
+function renderOrderCard($order, $steps, $statusMap) {
+  $itemsResult = dbQuery("SELECT * FROM order_items WHERE order_id = ?", [$order['id']]);
+  $orderItems = $itemsResult ? $itemsResult->fetch_all(MYSQLI_ASSOC) : [];
+  $currentStep = $statusMap[$order['status']] ?? 0;
+  $cancelled = $order['status'] === 'cancelled';
+  include __DIR__ . '/../includes/order-card.php';
+}
 ?>
 <?php include __DIR__ . '/../includes/header.php'; ?>
 
@@ -15,6 +56,12 @@ $steps = orderStatusSteps();
   <?php if (isset($_GET['success'])): ?>
     <div class="alert alert-success">
       <i class="fas fa-check-circle"></i> Your order has been placed! Pay cash when it is delivered.
+    </div>
+  <?php endif; ?>
+
+  <?php if (isset($_GET['received'])): ?>
+    <div class="alert alert-success">
+      <i class="fas fa-check-circle"></i> Order #<?php echo (int)$_GET['received']; ?> marked as delivered. Thanks for confirming!
     </div>
   <?php endif; ?>
 
@@ -28,63 +75,25 @@ $steps = orderStatusSteps();
       </a>
     </div>
   <?php else: ?>
-    <?php foreach ($ordersList as $order):
-      $itemsResult = dbQuery("SELECT * FROM order_items WHERE order_id = ?", [$order['id']]);
-      $orderItems = $itemsResult ? $itemsResult->fetch_all(MYSQLI_ASSOC) : [];
-      $currentStep = $statusMap[$order['status']] ?? 0;
-      $cancelled = $order['status'] === 'cancelled';
-    ?>
-    <div class="order-card">
-      <div class="order-header">
-        <span class="order-id"><i class="fas fa-receipt"></i> Order #<?php echo $order['id']; ?></span>
-        <?php echo statusBadge($order['status']); ?>
-      </div>
 
-      <?php if (!$cancelled): ?>
-      <div class="progress-container">
-        <div class="progress-bar-fill" style="width:0%"></div>
-        <?php $idx = 0; foreach ($steps as $status => $step): ?>
-          <div class="progress-step <?php echo $idx < $currentStep ? 'completed' : ($idx === $currentStep ? 'active' : ''); ?>">
-            <div class="step-icon"><i class="fas <?php echo $step['icon']; ?>"></i></div>
-            <span class="step-label"><?php echo $step['label']; ?></span>
-          </div>
-        <?php $idx++; endforeach; ?>
-      </div>
+    <?php foreach ($statusSections as $status => $section): ?>
+    <details class="order-group" data-collapse-key="customer-orders-<?php echo $status; ?>" <?php echo empty($statusGroups[$status]) ? '' : 'open'; ?>>
+      <summary class="orders-section-head">
+        <h3><i class="fas <?php echo $section['icon']; ?>"></i> <?php echo $section['label']; ?></h3>
+        <span class="badge badge-<?php echo $section['badge']; ?>"><?php echo count($statusGroups[$status]); ?></span>
+        <i class="fas fa-chevron-down group-chevron"></i>
+      </summary>
+
+      <?php if (empty($statusGroups[$status])): ?>
+        <p class="history-empty"><?php echo $section['empty']; ?></p>
       <?php else: ?>
-        <div class="alert alert-danger" style="margin:16px 0;"><i class="fas fa-times-circle"></i> This order was cancelled.</div>
-      <?php endif; ?>
-
-      <div class="order-items">
-        <?php foreach ($orderItems as $item): ?>
-          <div class="order-item-row">
-            <span><?php echo (int)$item['quantity']; ?> &times; <?php echo htmlspecialchars($item['food_name']); ?></span>
-            <span><?php echo CURRENCY; ?><?php echo number_format($item['price'] * $item['quantity'], 2); ?></span>
-          </div>
+        <?php foreach ($statusGroups[$status] as $order): ?>
+          <?php renderOrderCard($order, $steps, $statusMap); ?>
         <?php endforeach; ?>
-      </div>
-
-      <div class="order-bill">
-        <div class="order-bill-row">
-          <span>Item Subtotal</span>
-          <span><?php echo CURRENCY; ?><?php echo number_format($order['total'] - $order['delivery_fee'], 2); ?></span>
-        </div>
-        <div class="order-bill-row">
-          <span>Delivery Charge</span>
-          <span><?php echo CURRENCY; ?><?php echo number_format($order['delivery_fee'], 2); ?></span>
-        </div>
-        <div class="order-bill-row total">
-          <span>Final Bill</span>
-          <span><?php echo CURRENCY; ?><?php echo number_format($order['total'], 2); ?></span>
-        </div>
-      </div>
-
-      <div class="order-meta">
-        <span><i class="fas fa-calendar"></i> <?php echo date('M d, Y h:i A', strtotime($order['created_at'])); ?></span>
-        <span><i class="fas fa-money-bill-wave"></i> Cash on Delivery</span>
-        <span><i class="fas fa-map-marker-alt"></i> <?php echo htmlspecialchars($order['delivery_address']); ?></span>
-      </div>
-    </div>
+      <?php endif; ?>
+    </details>
     <?php endforeach; ?>
+
   <?php endif; ?>
 </div>
 

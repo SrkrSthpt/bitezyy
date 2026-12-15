@@ -9,6 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
   if ($orderId > 0 && in_array($status, $allowedStatuses, true)) {
     dbQuery("UPDATE orders SET status = ? WHERE id = ?", [$status, $orderId]);
   }
+  if (($_POST['redirect_to'] ?? '') === 'list') redirect('/admin/orders.php');
   redirect('/admin/orders.php?view=' . $orderId);
 }
 
@@ -17,6 +18,25 @@ $ordersResult = dbQuery("SELECT o.*, u.name AS customer_name, u.email,
                          FROM orders o JOIN users u ON o.user_id = u.id
                          ORDER BY o.created_at DESC");
 $orders = $ordersResult ? $ordersResult->fetch_all(MYSQLI_ASSOC) : [];
+
+// Group orders by status so each status gets its own section.
+$statusGroups = [];
+foreach ($allowedStatuses as $status) {
+  $statusGroups[$status] = [];
+}
+foreach ($orders as $o) {
+  if (isset($statusGroups[$o['status']])) {
+    $statusGroups[$o['status']][] = $o;
+  }
+}
+
+$statusSections = [
+  'pending'          => ['label' => 'Pending Orders',    'icon' => 'fa-clock',        'badge' => 'primary',   'empty' => 'No pending orders.'],
+  'preparing'        => ['label' => 'Preparing Orders',  'icon' => 'fa-fire',         'badge' => 'secondary', 'empty' => 'No orders are being prepared.'],
+  'out_for_delivery' => ['label' => 'On the Way',        'icon' => 'fa-motorcycle',   'badge' => 'info',      'empty' => 'No orders on the way.'],
+  'delivered'        => ['label' => 'Delivered Orders',  'icon' => 'fa-check-circle', 'badge' => 'success',   'empty' => 'No delivered orders yet.'],
+  'cancelled'        => ['label' => 'Cancelled Orders',  'icon' => 'fa-times-circle', 'badge' => 'danger',    'empty' => 'No cancelled orders.'],
+];
 
 $viewOrder = null;
 $viewItems = [];
@@ -80,61 +100,44 @@ if ($viewId > 0) {
           <p style="text-align:right;margin-top:6px;font-size:1.1rem;"><strong>Final Bill: <?php echo CURRENCY; ?><?php echo number_format($viewOrder['total'], 2); ?></strong></p>
         </div>
       </div>
+
+      <div class="admin-status-form">
+        <form method="POST">
+          <input type="hidden" name="order_id" value="<?php echo $viewOrder['id']; ?>">
+          <input type="hidden" name="redirect_to" value="view">
+          <label for="order-status">Order status</label>
+          <select name="status" id="order-status">
+            <?php foreach ($allowedStatuses as $status): ?>
+              <option value="<?php echo $status; ?>" <?php echo $viewOrder['status'] === $status ? 'selected' : ''; ?>>
+                <?php echo ucwords(str_replace('_', ' ', $status)); ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+          <button type="submit" name="update_status" class="btn btn-primary"><i class="fas fa-save"></i> Save Status</button>
+        </form>
+
+        <?php if ($viewOrder['status'] === 'out_for_delivery'): ?>
+        <form method="POST" onsubmit="return confirm('Mark order #<?php echo $viewOrder['id']; ?> as delivered?');">
+          <input type="hidden" name="order_id" value="<?php echo $viewOrder['id']; ?>">
+          <input type="hidden" name="status" value="delivered">
+          <input type="hidden" name="redirect_to" value="view">
+          <button type="submit" name="update_status" class="btn btn-success"><i class="fas fa-check-circle"></i> Mark as Delivered</button>
+        </form>
+        <?php endif; ?>
+      </div>
     </div>
     <?php endif; ?>
 
-    <div class="table-container">
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Order #</th>
-              <th>Customer</th>
-              <th>Phone</th>
-              <th>Items</th>
-              <th>Total</th>
-              <th>Payment</th>
-              <th>Status</th>
-              <th>Date</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($orders as $o): ?>
-            <tr>
-              <td><strong>#<?php echo $o['id']; ?></strong></td>
-              <td><?php echo htmlspecialchars($o['customer_name']); ?></td>
-              <td><?php echo htmlspecialchars($o['phone']); ?></td>
-              <td><?php echo (int)$o['item_count']; ?></td>
-              <td><?php echo CURRENCY; ?><?php echo number_format($o['total'], 2); ?></td>
-              <td><span class="badge badge-success">COD</span></td>
-              <td><?php echo statusBadge($o['status']); ?></td>
-              <td><?php echo date('M d, h:i A', strtotime($o['created_at'])); ?></td>
-              <td>
-                <div class="action-btns">
-                  <form method="POST" style="display:flex;gap:6px;align-items:center;">
-                    <input type="hidden" name="order_id" value="<?php echo $o['id']; ?>">
-                    <select name="status" style="padding:6px;border-radius:6px;border:1px solid var(--border);font-family:inherit;font-size:0.8rem;">
-                      <?php foreach ($allowedStatuses as $status): ?>
-                        <option value="<?php echo $status; ?>" <?php echo $o['status'] === $status ? 'selected' : ''; ?>>
-                          <?php echo ucwords(str_replace('_', ' ', $status)); ?>
-                        </option>
-                      <?php endforeach; ?>
-                    </select>
-                    <button type="submit" name="update_status" class="btn-edit"><i class="fas fa-check"></i></button>
-                  </form>
-                  <a href="orders.php?view=<?php echo $o['id']; ?>" class="btn-edit"><i class="fas fa-eye"></i> View</a>
-                </div>
-              </td>
-            </tr>
-            <?php endforeach; ?>
-            <?php if (empty($orders)): ?>
-            <tr><td colspan="9" style="text-align:center;color:var(--gray);">No orders yet</td></tr>
-            <?php endif; ?>
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <?php foreach ($statusSections as $status => $section): ?>
+    <details class="table-container admin-order-group" data-collapse-key="admin-orders-<?php echo $status; ?>" <?php echo empty($statusGroups[$status]) ? '' : 'open'; ?>>
+      <summary class="admin-group-head">
+        <span class="admin-group-title"><i class="fas <?php echo $section['icon']; ?>"></i> <?php echo $section['label']; ?></span>
+        <span class="badge badge-<?php echo $section['badge']; ?>"><?php echo count($statusGroups[$status]); ?></span>
+        <i class="fas fa-chevron-down group-chevron"></i>
+      </summary>
+      <?php $orders = $statusGroups[$status]; $emptyText = $section['empty']; include __DIR__ . '/order-table.php'; ?>
+    </details>
+    <?php endforeach; ?>
   </div>
 </div>
 

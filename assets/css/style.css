@@ -1570,6 +1570,51 @@ tr:hover td { background: rgba(255,107,53,0.03); }
 .mini-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .mini-table th, .mini-table td { padding: 8px; border-bottom: 1px solid var(--border); text-align: left; }
 
+/* Admin order status controls */
+.admin-status-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.admin-status-form form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.admin-status-form label { font-size: 0.85rem; font-weight: 600; color: var(--gray); }
+.admin-status-form select {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 0.85rem;
+  background: white;
+}
+.admin-status-form .btn { padding: 8px 16px; font-size: 0.85rem; }
+.btn-delivered { background: #d4edda; color: #155724; }
+.btn-delivered:hover { background: #c3e6cb; }
+
+/* Admin order status groups (collapsible) */
+.admin-order-group { margin-bottom: 22px; }
+.admin-group-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--dark);
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+.admin-group-head::-webkit-details-marker { display: none; }
+.admin-group-title { display: flex; align-items: center; gap: 10px; }
+.admin-group-title i { color: var(--primary); }
+.admin-group-head .badge { white-space: nowrap; }
+.admin-order-group[open] > .admin-group-head { border-bottom: 1px solid var(--border); }
+.table-container h3 .badge { vertical-align: middle; }
+
 /* Demo login hint */
 .demo-login {
   margin-top: 20px;
@@ -1596,6 +1641,76 @@ tr:hover td { background: rgba(255,107,53,0.03); }
 }
 .reset-link-box a { color: var(--secondary); font-weight: 500; }
 
+/* Orders grouped by status (collapsible) */
+.order-group { margin-bottom: 22px; }
+
+details.order-group > summary {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+details.order-group > summary::-webkit-details-marker { display: none; }
+
+.orders-section-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.order-group[open] > .orders-section-head { margin-bottom: 16px; }
+.orders-section-head:hover h3 { color: var(--primary); }
+.orders-section-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  transition: var(--transition);
+}
+.orders-section-head h3 i { color: var(--primary); }
+.orders-section-head .badge { white-space: nowrap; }
+
+.group-chevron {
+  margin-left: auto;
+  color: var(--gray);
+  font-size: 0.9rem;
+  transition: transform 0.25s ease;
+}
+details[open] > summary .group-chevron { transform: rotate(180deg); }
+
+summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.history-empty {
+  color: var(--gray);
+  font-size: 0.9rem;
+  padding: 16px 4px;
+}
+.alert-info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+.alert a { color: inherit; font-weight: 600; text-decoration: underline; }
+
+/* "Order arrived" confirmation */
+.order-arrived {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  background: #f0fff4;
+  border: 1px solid #c3e6cb;
+  border-radius: var(--radius);
+}
+.order-arrived p {
+  font-size: 0.9rem;
+  color: #155724;
+  margin-bottom: 12px;
+}
+.order-arrived .btn {
+  width: 100%;
+  justify-content: center;
+}
+
 /* Responsive additions */
 @media (max-width: 900px) {
   .checkout-grid { grid-template-columns: 1fr; }
@@ -1609,4 +1724,19 @@ tr:hover td { background: rgba(255,107,53,0.03); }
 }
 @media (max-width: 480px) {
   .category-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .tracking-container { padding: 26px 14px; }
+  .order-card { padding: 20px; }
+  .order-header { flex-wrap: wrap; gap: 10px; }
+  .orders-section-head { gap: 8px; }
+  .orders-section-head h3 { font-size: 1rem; }
+  .admin-content { padding: 18px 14px; }
+  .admin-group-head { padding: 16px; font-size: 1rem; }
+  .admin-group-title { gap: 8px; }
+  .order-meta { gap: 10px; }
+  .order-arrived .btn { font-size: 0.85rem; }
+  .progress-container { margin: 24px 0; }
+  .progress-step .step-icon { width: 38px; height: 38px; font-size: 0.95rem; }
+  .progress-step .step-label { font-size: 0.68rem; }
 }
