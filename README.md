@@ -1,0 +1,91 @@
+# Bitezyy — Online Food Ordering System
+
+A simple, complete food ordering web app built with **HTML, CSS, JavaScript, PHP and MySQL** for **XAMPP**. Browse nearby restaurants, search dishes, manage a cart, check out with **Cash on Delivery**, and track your orders. Admins get a dashboard with full CRUD for categories, foods, restaurants, and order management.
+
+## Features
+
+- **Nearby restaurants** — browse restaurants with location, phone and menus
+- **User registration and login** — secure password hashing and sessions
+- **Food browsing and searching** — search by dish, description or restaurant; filter by category
+- **Food category management** — admins create, edit and delete categories with icons
+- **Shopping cart** — session-based cart with quantity updates and live totals
+- **Checkout and order placement** — delivery details + Cash on Delivery
+- **Cash on Delivery** — the only payment method; no payment gateway
+- **Order history and tracking** — status timeline: Pending → Preparing → On the Way → Delivered
+- **Admin dashboard** — revenue, orders, customers, foods, categories and restaurant stats
+- **Food CRUD operations** — add, edit, delete and toggle availability
+- **Order management** — view order details, items and update status
+- **Restaurant management** — manage restaurants and their locations
+
+## Tech Stack
+
+| Layer     | Technology              |
+|-----------|-------------------------|
+| Frontend  | HTML5, CSS3, JavaScript |
+| Backend   | PHP 8.x                 |
+| Database  | MySQL (XAMPP)           |
+| Server    | Apache (XAMPP)          |
+| Fonts     | Google Fonts (Poppins)  |
+| Icons     | Font Awesome 6.4        |
+
+## Project Structure
+
+```
+bitezyy/
+├── admin/              # Admin panel
+│   ├── index.php       # Dashboard
+│   ├── categories.php  # Category CRUD
+│   ├── foods.php       # Food CRUD
+│   ├── restaurants.php # Restaurant CRUD
+│   ├── orders.php      # Order management
+│   └── sidebar.php     # Shared admin sidebar
+├── api/                # AJAX endpoints
+│   ├── add-to-cart.php
+│   ├── update-cart.php
+│   ├── remove-from-cart.php
+│   ├── get-cart-count.php
+│   └── delete-item.php
+├── assets/
+│   ├── css/style.css
+│   └── js/script.js
+├── database/
+│   └── schema.sql      # Schema + demo data
+├── includes/
+│   ├── db.php          # DB connection and query helpers
+│   ├── header.php
+│   └── footer.php
+├── pages/
+│   ├── login.php
+│   ├── signup.php
+│   ├── logout.php
+│   ├── restaurants.php
+│   ├── restaurant.php
+│   ├── foods.php
+│   ├── cart.php
+│   ├── checkout.php
+│   └── orders.php
+├── config.php
+├── index.php
+├── .env.example
+└── .htaccess
+```
+
+## Setup (XAMPP)
+
+1. **Install XAMPP** — https://www.apachefriends.org
+2. **Place the project** in `C:\xampp\htdocs\bitezyy` (or create a junction pointing to this folder).
+3. **Start Apache & MySQL** from the XAMPP Control Panel.
+4. **Import the database** — open `http://localhost/phpmyadmin`, create/select `bitezyy`, and import `database/schema.sql` (or run `mysql -u root < database/schema.sql`).
+5. **Configure environment** — copy `.env.example` to `.env` and adjust credentials if needed (default: root with no password).
+6. **Open the app** — http://localhost/bitezyy
+
+## Default Logins
+
+| Role     | Email                  | Password |
+|----------|------------------------|----------|
+| Admin    | admin@bitezyy.com      | password |
+| Customer | customer@bitezyy.com   | password |
+
+## License
+
+MIT
