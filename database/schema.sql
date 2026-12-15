@@ -68,6 +68,15 @@ CREATE TABLE order_items (
   FOREIGN KEY (food_id) REFERENCES foods(id) ON DELETE SET NULL
 );
 
+CREATE TABLE password_resets (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  token VARCHAR(64) NOT NULL UNIQUE,
+  expires_at DATETIME NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 -- Demo users (password: password)
 INSERT INTO users (name, email, password, phone, address, role) VALUES
 ('Admin User', 'admin@bitezyy.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '9800000000', 'Thamel, Kathmandu', 'admin'),

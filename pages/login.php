@@ -52,6 +52,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <div class="form-footer">
     Don't have an account? <a href="signup.php">Sign Up</a>
   </div>
+  <div class="form-footer" style="padding-top:0;">
+    <a href="forgot-password.php">Forgot your password?</a>
+  </div>
   <div class="demo-login">
     <p><strong>Demo accounts</strong> (password: <code>password</code>)</p>
     <p>Customer: customer@bitezyy.com</p>
