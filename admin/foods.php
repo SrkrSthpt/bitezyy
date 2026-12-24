@@ -11,14 +11,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
   $categoryId = (int)($_POST['category_id'] ?? 0);
   $description = sanitize($_POST['description'] ?? '');
   $price = (float)($_POST['price'] ?? 0);
-  $ratingInput = trim((string)($_POST['rating'] ?? ''));
+  $ratingInput = sanitize($_POST['rating'] ?? '');
   $rating = $ratingInput === '' ? 4.5 : min(5, max(0, (float)$ratingInput));
   $imageUrl = sanitize($_POST['image_url'] ?? '');
-  $available = isset($_POST['is_available']) ? 1 : 0;
+  $available = !empty($_POST['is_available']) ? 1 : 0;
   $id = (int)($_POST['id'] ?? 0);
 
-  if ($name === '' || $restaurantId <= 0 || $categoryId <= 0 || $price <= 0) {
+  if ($name === '' || $restaurantId <= 0 || $categoryId <= 0 || $price <= 0 || $price > 99999999.99) {
     redirect('/admin/foods.php?error=invalid');
+  }
+
+  if (exceedsLength($name, 150) || exceedsLength($description, 1000) || exceedsLength($imageUrl, 255)) {
+    redirect('/admin/foods.php?error=length');
   }
 
   $restaurantExists = dbQuery("SELECT id FROM restaurants WHERE id = ?", [$restaurantId]);
@@ -65,8 +69,10 @@ $categories = $categoriesResult ? $categoriesResult->fetch_all(MYSQLI_ASSOC) : [
       <button class="btn btn-primary" onclick="openFoodModal()"><i class="fas fa-plus"></i> Add Food</button>
     </div>
 
-    <?php if (($_GET['error'] ?? '') === 'invalid'): ?>
-      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Please enter a food name, choose a restaurant and category, and set a price greater than 0.</div>
+    <?php if (($_GET['error'] ?? '') === 'length'): ?>
+      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Food name (150), description (1000) and image URL (255) have maximum lengths.</div>
+    <?php elseif (($_GET['error'] ?? '') === 'invalid'): ?>
+      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Please enter a food name, choose a restaurant and category, and set a price between 0 and 99,999,999.99.</div>
     <?php elseif (isset($_GET['saved'])): ?>
       <div class="alert alert-success"><i class="fas fa-check-circle"></i> Food item saved successfully.</div>
     <?php endif; ?>
@@ -127,7 +133,7 @@ $categories = $categoriesResult ? $categoriesResult->fetch_all(MYSQLI_ASSOC) : [
       <input type="hidden" name="id" id="foodId" value="">
       <div class="form-group">
         <label>Food Name</label>
-        <input type="text" name="name" id="foodName" required placeholder="e.g. Steam Buff Momo">
+        <input type="text" name="name" id="foodName" required maxlength="150" placeholder="e.g. Steam Buff Momo">
       </div>
       <div class="form-group">
         <label>Restaurant</label>
@@ -149,11 +155,11 @@ $categories = $categoriesResult ? $categoriesResult->fetch_all(MYSQLI_ASSOC) : [
       </div>
       <div class="form-group">
         <label>Description</label>
-        <input type="text" name="description" id="foodDescription" placeholder="Brief description">
+        <input type="text" name="description" id="foodDescription" maxlength="1000" placeholder="Brief description">
       </div>
       <div class="form-group">
         <label>Price (Rs.)</label>
-        <input type="number" name="price" id="foodPrice" step="0.01" min="0" required placeholder="0.00">
+        <input type="number" name="price" id="foodPrice" step="0.01" min="0" max="99999999.99" required placeholder="0.00">
       </div>
       <div class="form-group">
         <label>Rating (0-5)</label>
@@ -161,7 +167,7 @@ $categories = $categoriesResult ? $categoriesResult->fetch_all(MYSQLI_ASSOC) : [
       </div>
       <div class="form-group">
         <label>Image URL (optional)</label>
-        <input type="text" name="image_url" id="foodImage" placeholder="https://...">
+        <input type="text" name="image_url" id="foodImage" maxlength="255" placeholder="https://...">
       </div>
       <div class="form-group" style="display:flex;align-items:center;gap:10px;">
         <input type="checkbox" name="is_available" id="foodAvailable" value="1" style="width:auto;">

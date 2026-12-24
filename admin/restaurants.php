@@ -16,6 +16,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     redirect('/admin/restaurants.php?error=required');
   }
 
+  if (exceedsLength($name, 150) || exceedsLength($location, 255) || exceedsLength($phone, 20) || exceedsLength($imageUrl, 255)) {
+    redirect('/admin/restaurants.php?error=length');
+  }
+
   $dupe = dbQuery("SELECT id FROM restaurants WHERE name = ? AND location = ? AND id != ?", [$name, $location, $id]);
   if ($dupe && $dupe->num_rows > 0) {
     redirect('/admin/restaurants.php?error=duplicate');
@@ -47,6 +51,8 @@ $restaurants = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
 
     <?php if (($_GET['error'] ?? '') === 'duplicate'): ?>
       <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> A restaurant with this name and location already exists.</div>
+    <?php elseif (($_GET['error'] ?? '') === 'length'): ?>
+      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Name (150), location (255), phone (20) and image URL (255) have maximum lengths.</div>
     <?php elseif (($_GET['error'] ?? '') === 'required'): ?>
       <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Restaurant name is required.</div>
     <?php elseif (isset($_GET['saved'])): ?>
@@ -101,19 +107,19 @@ $restaurants = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
       <input type="hidden" name="id" id="restaurantId" value="">
       <div class="form-group">
         <label>Restaurant Name</label>
-        <input type="text" name="name" id="restaurantName" required placeholder="e.g. Momo Hut">
+        <input type="text" name="name" id="restaurantName" required maxlength="150" placeholder="e.g. Momo Hut">
       </div>
       <div class="form-group">
         <label>Location</label>
-        <input type="text" name="location" id="restaurantLocation" placeholder="e.g. Thamel, Kathmandu">
+        <input type="text" name="location" id="restaurantLocation" maxlength="255" placeholder="e.g. Thamel, Kathmandu">
       </div>
       <div class="form-group">
         <label>Phone</label>
-        <input type="text" name="phone" id="restaurantPhone" placeholder="98XXXXXXXX">
+        <input type="text" name="phone" id="restaurantPhone" maxlength="20" placeholder="98XXXXXXXX">
       </div>
       <div class="form-group">
         <label>Image URL (optional)</label>
-        <input type="text" name="image_url" id="restaurantImage" placeholder="https://...">
+        <input type="text" name="image_url" id="restaurantImage" maxlength="255" placeholder="https://...">
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-save"></i> Save</button>
     </form>

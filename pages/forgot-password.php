@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   if (!csrfValid($_POST['csrf_token'] ?? '')) {
     $error = 'Your session expired. Please refresh the page and try again.';
-  } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+  } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL) || exceedsLength($email, 100)) {
     $error = 'Please enter a valid email address.';
   } else {
     $result = dbQuery("SELECT * FROM users WHERE email = ?", [$email]);
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php echo csrfField(); ?>
     <div class="form-group">
       <label for="email">Email Address</label>
-      <input type="email" id="email" name="email" required placeholder="your@email.com" value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>">
+      <input type="email" id="email" name="email" required maxlength="100" placeholder="your@email.com" value="<?php echo htmlspecialchars(postValue('email')); ?>">
       <div class="error-text">Please enter a valid email</div>
     </div>
     <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">

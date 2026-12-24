@@ -135,6 +135,10 @@ function updateCartItem(foodId, change) {
   .then(r => r.json())
   .then(data => {
     if (data.success) {
+      if (typeof data.quantity === 'number') {
+        if (data.quantity < 1) { removeCartItem(foodId); return; }
+        qty = data.quantity;
+      }
       qtySpan.textContent = qty;
       if (row) {
         const priceEl = row.querySelector('.cart-item-price');
@@ -217,7 +221,10 @@ function showToast(message, type = 'info') {
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
   const icons = { success: 'fa-check-circle', error: 'fa-exclamation-circle', info: 'fa-info-circle' };
-  toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${message}`;
+  const icon = document.createElement('i');
+  icon.className = `fas ${icons[type] || icons.info}`;
+  toast.appendChild(icon);
+  toast.appendChild(document.createTextNode(' ' + message));
   container.appendChild(toast);
 
   setTimeout(() => {

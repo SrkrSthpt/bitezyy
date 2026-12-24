@@ -14,6 +14,7 @@ A simple, complete food ordering web app built with **HTML, CSS, JavaScript, PHP
 - **Checkout and order placement** — delivery details + Cash on Delivery
 - **Cash on Delivery** — the only payment method; no payment gateway
 - **Order history and tracking** — status timeline: Pending → Preparing → On the Way → Delivered
+- **Delivery confirmation** — customers can confirm receipt once an admin marks an order as "On the Way"
 - **Admin dashboard** — revenue, orders, customers, foods, categories and restaurant stats
 - **Food CRUD operations** — add, edit, delete and toggle availability
 - **Order management** — view order details, items and update status
@@ -98,7 +99,7 @@ bitezyy/
 - **Cash on Delivery only** — no online payment gateway is integrated.
 - **Demo password reset** — email delivery is not configured, so the reset link is shown on screen after submitting the email address. In a real deployment the link would only be sent privately by email.
 - **One cart, many restaurants** — a single order can contain dishes from more than one restaurant.
-- **Delivery confirmation** — customers can confirm receipt once the admin marks an order as "On the Way".
+- **Customers are not managed in the admin panel** — the dashboard shows customer counts, but there is no customer CRUD screen.
 
 ## License
 

@@ -26,12 +26,15 @@ if (!$food) {
 
 if ($quantity < 1) {
   unset($_SESSION['cart'][$foodId]);
+  $quantity = 0;
 } else {
+  $quantity = min(MAX_ITEM_QUANTITY, $quantity);
   $_SESSION['cart'][$foodId] = $quantity;
 }
 
 echo json_encode([
   'success' => true,
-  'item_total' => number_format($food['price'] * max(0, $quantity), 2, '.', ''),
+  'item_total' => number_format($food['price'] * $quantity, 2, '.', ''),
+  'quantity' => $quantity,
   'count' => cartCount()
 ]);

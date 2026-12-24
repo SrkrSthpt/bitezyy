@@ -14,6 +14,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     redirect('/admin/categories.php?error=required');
   }
 
+  if (exceedsLength($name, 100) || exceedsLength($icon, 50)) {
+    redirect('/admin/categories.php?error=length');
+  }
+
   $dupe = dbQuery("SELECT id FROM categories WHERE name = ? AND id != ?", [$name, $id]);
   if ($dupe && $dupe->num_rows > 0) {
     redirect('/admin/categories.php?error=duplicate');
@@ -43,6 +47,8 @@ $categories = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
 
     <?php if (($_GET['error'] ?? '') === 'duplicate'): ?>
       <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> A category with this name already exists.</div>
+    <?php elseif (($_GET['error'] ?? '') === 'length'): ?>
+      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Category name must be 100 characters or fewer and icon 50 characters or fewer.</div>
     <?php elseif (($_GET['error'] ?? '') === 'required'): ?>
       <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Category name is required.</div>
     <?php elseif (isset($_GET['saved'])): ?>
@@ -95,11 +101,11 @@ $categories = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
       <input type="hidden" name="id" id="categoryId" value="">
       <div class="form-group">
         <label>Category Name</label>
-        <input type="text" name="name" id="categoryName" required placeholder="e.g. Momo">
+        <input type="text" name="name" id="categoryName" required maxlength="100" placeholder="e.g. Momo">
       </div>
       <div class="form-group">
         <label>Font Awesome Icon</label>
-        <input type="text" name="icon" id="categoryIcon" placeholder="e.g. fa-utensils" value="fa-utensils">
+        <input type="text" name="icon" id="categoryIcon" maxlength="50" placeholder="e.g. fa-utensils" value="fa-utensils">
         <small style="color:var(--gray);">Icon class from Font Awesome 6, e.g. fa-cookie-bite, fa-bowl-rice</small>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;"><i class="fas fa-save"></i> Save</button>

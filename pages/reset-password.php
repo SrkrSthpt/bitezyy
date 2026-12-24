@@ -3,7 +3,8 @@ $pageTitle = 'Reset Password';
 require_once __DIR__ . '/../includes/db.php';
 if (isAuthenticated()) redirect('/index.php');
 
-$token = trim($_POST['token'] ?? $_GET['token'] ?? '');
+$tokenRaw = $_POST['token'] ?? $_GET['token'] ?? '';
+$token = is_string($tokenRaw) ? trim($tokenRaw) : '';
 $reset = null;
 
 if ($token !== '') {
@@ -15,8 +16,8 @@ $error = '';
 $done = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $new = $_POST['new_password'] ?? '';
-  $confirm = $_POST['confirm_password'] ?? '';
+  $new = is_string($_POST['new_password'] ?? null) ? $_POST['new_password'] : '';
+  $confirm = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
 
   if (!csrfValid($_POST['csrf_token'] ?? '')) {
     $error = 'Your session expired. Please refresh the page and try again.';
@@ -26,6 +27,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error = 'Please fill in both password fields.';
   } elseif (strlen($new) < 6) {
     $error = 'Password must be at least 6 characters.';
+  } elseif (strlen($new) > 72) {
+    $error = 'Password must be 72 characters or fewer.';
   } elseif ($new !== $confirm) {
     $error = 'Passwords do not match.';
   } else {
@@ -67,12 +70,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
       <div class="form-group">
         <label for="new_password">New Password</label>
-        <input type="password" id="new_password" name="new_password" required placeholder="At least 6 characters">
+        <input type="password" id="new_password" name="new_password" required maxlength="72" placeholder="At least 6 characters">
         <div class="error-text">Password must be at least 6 characters</div>
       </div>
       <div class="form-group">
         <label for="confirm_password">Confirm New Password</label>
-        <input type="password" id="confirm_password" name="confirm_password" required placeholder="Repeat your new password">
+        <input type="password" id="confirm_password" name="confirm_password" required maxlength="72" placeholder="Repeat your new password">
         <div class="error-text">Passwords must match</div>
       </div>
       <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">

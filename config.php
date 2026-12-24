@@ -31,12 +31,24 @@ define('SITE_URL', getenv('APP_URL') ?: 'http://localhost/bitezyy');
 
 define('CURRENCY', rtrim(getenv('APP_CURRENCY_SYMBOL') ?: 'Rs.') . ' ');
 define('DELIVERY_FEE', (float)(getenv('DELIVERY_FEE') ?: 99));
+define('MAX_ITEM_QUANTITY', 99);
 
 error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
 function sanitize($input) {
-  return trim((string)$input);
+  return is_scalar($input) ? trim((string)$input) : '';
+}
+
+function exceedsLength($value, $max) {
+  $value = (string)$value;
+  $length = function_exists('mb_strlen') ? mb_strlen($value, 'UTF-8') : strlen($value);
+  return $length > $max;
+}
+
+function postValue($key) {
+  $value = $_POST[$key] ?? '';
+  return is_scalar($value) ? (string)$value : '';
 }
 
 function likePattern($input) {

@@ -14,7 +14,7 @@ if (!csrfValid(csrfTokenFromRequest())) {
 }
 
 $foodId = (int)($_POST['food_id'] ?? 0);
-$quantity = max(1, (int)($_POST['quantity'] ?? 1));
+$quantity = min(MAX_ITEM_QUANTITY, max(1, (int)($_POST['quantity'] ?? 1)));
 
 $result = dbQuery("SELECT * FROM foods WHERE id = ? AND is_available = 1", [$foodId]);
 $food = $result ? $result->fetch_assoc() : null;
@@ -25,10 +25,12 @@ if (!$food) {
 }
 
 if (!isset($_SESSION['cart'])) $_SESSION['cart'] = [];
-$_SESSION['cart'][$foodId] = ($_SESSION['cart'][$foodId] ?? 0) + $quantity;
+$currentQuantity = (int)($_SESSION['cart'][$foodId] ?? 0);
+$_SESSION['cart'][$foodId] = min(MAX_ITEM_QUANTITY, $currentQuantity + $quantity);
 
 echo json_encode([
   'success' => true,
   'message' => $food['name'] . ' added to cart',
+  'quantity' => $_SESSION['cart'][$foodId],
   'count' => cartCount()
 ]);

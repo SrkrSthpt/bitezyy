@@ -23,6 +23,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error = 'Your session expired. Please refresh the page and try again.';
   } elseif (empty($phone) || empty($address)) {
     $error = 'Please provide a phone number and delivery address.';
+  } elseif (exceedsLength($phone, 20)) {
+    $error = 'Phone number must be 20 characters or fewer.';
+  } elseif (exceedsLength($address, 500)) {
+    $error = 'Delivery address must be 500 characters or fewer.';
+  } elseif (exceedsLength($notes, 500)) {
+    $error = 'Order notes must be 500 characters or fewer.';
   } else {
     $conn = getDB();
     $conn->begin_transaction();
@@ -60,20 +66,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <h3>Delivery Details</h3>
       <div class="form-group">
         <label for="phone">Phone Number</label>
-        <input type="text" id="phone" name="phone" required placeholder="98XXXXXXXX"
-               value="<?php echo htmlspecialchars($_POST['phone'] ?? $user['phone'] ?? ''); ?>">
+        <input type="text" id="phone" name="phone" required maxlength="20" placeholder="98XXXXXXXX"
+               value="<?php echo htmlspecialchars(isset($_POST['phone']) ? postValue('phone') : ($user['phone'] ?? '')); ?>">
         <div class="error-text">Please enter your phone number</div>
       </div>
       <div class="form-group">
         <label for="address">Delivery Address</label>
-        <input type="text" id="address" name="address" required placeholder="Street, area, city"
-               value="<?php echo htmlspecialchars($_POST['address'] ?? $user['address'] ?? ''); ?>">
+        <input type="text" id="address" name="address" required maxlength="500" placeholder="Street, area, city"
+               value="<?php echo htmlspecialchars(isset($_POST['address']) ? postValue('address') : ($user['address'] ?? '')); ?>">
         <div class="error-text">Please enter your delivery address</div>
       </div>
       <div class="form-group">
         <label for="notes">Order Notes (optional)</label>
-        <input type="text" id="notes" name="notes" placeholder="Any special instructions?"
-               value="<?php echo htmlspecialchars($_POST['notes'] ?? ''); ?>">
+        <input type="text" id="notes" name="notes" maxlength="500" placeholder="Any special instructions?"
+               value="<?php echo htmlspecialchars(postValue('notes')); ?>">
       </div>
 
       <h3 style="margin-top:28px;">Payment Method</h3>

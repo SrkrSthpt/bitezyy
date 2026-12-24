@@ -8,7 +8,7 @@ if (isAuthenticated()) redirect($redirectTo !== '' ? $redirectTo : '/index.php')
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $email = sanitize($_POST['email'] ?? '');
-  $password = $_POST['password'] ?? '';
+  $password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
   if (!csrfValid($_POST['csrf_token'] ?? '')) {
     $error = 'Your session expired. Please refresh the page and try again.';
@@ -46,12 +46,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirectTo, ENT_QUOTES, 'UTF-8'); ?>">
     <div class="form-group">
       <label for="email">Email Address</label>
-      <input type="email" id="email" name="email" required placeholder="your@email.com">
+      <input type="email" id="email" name="email" required maxlength="100" placeholder="your@email.com">
       <div class="error-text">Please enter a valid email</div>
     </div>
     <div class="form-group">
       <label for="password">Password</label>
-      <input type="password" id="password" name="password" required placeholder="Enter your password">
+      <input type="password" id="password" name="password" required maxlength="72" placeholder="Enter your password">
       <div class="error-text">Password must be at least 6 characters</div>
     </div>
     <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">

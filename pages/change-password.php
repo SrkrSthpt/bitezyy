@@ -7,9 +7,9 @@ $success = '';
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $current = $_POST['current_password'] ?? '';
-  $new = $_POST['new_password'] ?? '';
-  $confirm = $_POST['confirm_password'] ?? '';
+  $current = is_string($_POST['current_password'] ?? null) ? $_POST['current_password'] : '';
+  $new = is_string($_POST['new_password'] ?? null) ? $_POST['new_password'] : '';
+  $confirm = is_string($_POST['confirm_password'] ?? null) ? $_POST['confirm_password'] : '';
 
   $result = dbQuery("SELECT * FROM users WHERE id = ?", [$_SESSION['user_id']]);
   $user = $result ? $result->fetch_assoc() : null;
@@ -24,6 +24,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error = 'Your current password is incorrect.';
   } elseif (strlen($new) < 6) {
     $error = 'New password must be at least 6 characters.';
+  } elseif (strlen($new) > 72) {
+    $error = 'New password must be 72 characters or fewer.';
   } elseif ($new !== $confirm) {
     $error = 'New passwords do not match.';
   } elseif ($new === $current) {
@@ -52,17 +54,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php echo csrfField(); ?>
     <div class="form-group">
       <label for="current_password">Current Password</label>
-      <input type="password" id="current_password" name="current_password" required placeholder="Enter your current password">
+      <input type="password" id="current_password" name="current_password" required maxlength="72" placeholder="Enter your current password">
       <div class="error-text">Please enter your current password</div>
     </div>
     <div class="form-group">
       <label for="new_password">New Password</label>
-      <input type="password" id="new_password" name="new_password" required placeholder="At least 6 characters">
+      <input type="password" id="new_password" name="new_password" required maxlength="72" placeholder="At least 6 characters">
       <div class="error-text">Password must be at least 6 characters</div>
     </div>
     <div class="form-group">
       <label for="confirm_password">Confirm New Password</label>
-      <input type="password" id="confirm_password" name="confirm_password" required placeholder="Repeat your new password">
+      <input type="password" id="confirm_password" name="confirm_password" required maxlength="72" placeholder="Repeat your new password">
       <div class="error-text">Passwords must match</div>
     </div>
     <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;">
