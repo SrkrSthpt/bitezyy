@@ -1,8 +1,11 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (!isAuthenticated()) redirect('/pages/login.php');
+<?php
+$pageTitle = 'My Orders';
+require_once __DIR__ . '/../includes/db.php';
+if (!isAuthenticated()) redirect(loginUrl('/pages/orders.php'));
 
 // Customer confirms the order arrived at their doorstep.
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['mark_delivered'])) {
+  if (!csrfValid($_POST['csrf_token'] ?? '')) redirect('/pages/orders.php');
   $orderId = (int)($_POST['order_id'] ?? 0);
   $existingResult = $orderId > 0
     ? dbQuery("SELECT id, status FROM orders WHERE id = ? AND user_id = ?", [$orderId, $_SESSION['user_id']])

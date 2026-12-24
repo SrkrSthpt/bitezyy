@@ -1,20 +1,28 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (isAuthenticated()) redirect('/index.php');
+<?php
+$pageTitle = 'Login';
+require_once __DIR__ . '/../includes/db.php';
+
+$redirectTo = safeRedirectPath($_POST['redirect'] ?? $_GET['redirect'] ?? '');
+if (isAuthenticated()) redirect($redirectTo !== '' ? $redirectTo : '/index.php');
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $email = sanitize($_POST['email'] ?? '');
   $password = $_POST['password'] ?? '';
 
-  if (!empty($email) && !empty($password)) {
+  if (!csrfValid($_POST['csrf_token'] ?? '')) {
+    $error = 'Your session expired. Please refresh the page and try again.';
+  } elseif (!empty($email) && !empty($password)) {
     $result = dbQuery("SELECT * FROM users WHERE email = ?", [$email]);
     if ($result && $user = $result->fetch_assoc()) {
       if (password_verify($password, $user['password'])) {
+        session_regenerate_id(true);
+        unset($_SESSION['csrf_token']);
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_name'] = $user['name'];
         $_SESSION['email'] = $user['email'];
         $_SESSION['role'] = $user['role'];
-        redirect($user['role'] === 'admin' ? '/admin/index.php' : '/index.php');
+        redirect($redirectTo !== '' ? $redirectTo : ($user['role'] === 'admin' ? '/admin/index.php' : '/index.php'));
       }
     }
     $error = 'Invalid email or password.';
@@ -34,6 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <?php endif; ?>
 
   <form method="POST" action="" data-validate>
+    <?php echo csrfField(); ?>
+    <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirectTo, ENT_QUOTES, 'UTF-8'); ?>">
     <div class="form-group">
       <label for="email">Email Address</label>
       <input type="email" id="email" name="email" required placeholder="your@email.com">
@@ -50,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </form>
 
   <div class="form-footer">
-    Don't have an account? <a href="signup.php">Sign Up</a>
+    Don't have an account? <a href="signup.php<?php echo $redirectTo !== '' ? '?redirect=' . urlencode($redirectTo) : ''; ?>">Sign Up</a>
   </div>
   <div class="form-footer" style="padding-top:0;">
     <a href="forgot-password.php">Forgot your password?</a>

@@ -1,4 +1,6 @@
-<?php require_once __DIR__ . '/../includes/db.php';
+<?php
+$pageTitle = 'Forgot Password';
+require_once __DIR__ . '/../includes/db.php';
 if (isAuthenticated()) redirect('/index.php');
 
 $error = '';
@@ -7,7 +9,9 @@ $resetLink = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $email = sanitize($_POST['email'] ?? '');
 
-  if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+  if (!csrfValid($_POST['csrf_token'] ?? '')) {
+    $error = 'Your session expired. Please refresh the page and try again.';
+  } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $error = 'Please enter a valid email address.';
   } else {
     $result = dbQuery("SELECT * FROM users WHERE email = ?", [$email]);
@@ -16,6 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$user) {
       $error = 'No account was found with that email address.';
     } else {
+      dbQuery("DELETE FROM password_resets WHERE expires_at < NOW()");
       $token = bin2hex(random_bytes(32));
       dbQuery("DELETE FROM password_resets WHERE user_id = ?", [$user['id']]);
       dbInsert("INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 30 MINUTE))",
@@ -50,6 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <?php endif; ?>
 
   <form method="POST" action="" data-validate>
+    <?php echo csrfField(); ?>
     <div class="form-group">
       <label for="email">Email Address</label>
       <input type="email" id="email" name="email" required placeholder="your@email.com" value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>">

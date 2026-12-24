@@ -1,13 +1,22 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (!isAdmin()) redirect('/pages/login.php');
+<?php
+$pageTitle = 'Manage Orders';
+require_once __DIR__ . '/../includes/db.php';
+if (!isAdmin()) redirect(loginUrl('/admin/orders.php'));
 
 $allowedStatuses = ['pending', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'];
+$statusTransitions = orderStatusTransitions();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
   $orderId = (int)($_POST['order_id'] ?? 0);
   $status = $_POST['status'] ?? '';
-  if ($orderId > 0 && in_array($status, $allowedStatuses, true)) {
-    dbQuery("UPDATE orders SET status = ? WHERE id = ?", [$status, $orderId]);
+
+  if (csrfValid($_POST['csrf_token'] ?? '') && $orderId > 0 && in_array($status, $allowedStatuses, true)) {
+    $currentResult = dbQuery("SELECT status FROM orders WHERE id = ?", [$orderId]);
+    $currentOrder = $currentResult ? $currentResult->fetch_assoc() : null;
+    $allowedNext = $currentOrder ? ($statusTransitions[$currentOrder['status']] ?? []) : [];
+    if (in_array($status, $allowedNext, true)) {
+      dbQuery("UPDATE orders SET status = ? WHERE id = ?", [$status, $orderId]);
+    }
   }
   if (($_POST['redirect_to'] ?? '') === 'list') redirect('/admin/orders.php');
   redirect('/admin/orders.php?view=' . $orderId);
@@ -101,13 +110,16 @@ if ($viewId > 0) {
         </div>
       </div>
 
+      <?php $nextStatuses = $statusTransitions[$viewOrder['status']] ?? [$viewOrder['status']]; ?>
       <div class="admin-status-form">
+        <?php if (count($nextStatuses) > 1): ?>
         <form method="POST">
+          <?php echo csrfField(); ?>
           <input type="hidden" name="order_id" value="<?php echo $viewOrder['id']; ?>">
           <input type="hidden" name="redirect_to" value="view">
           <label for="order-status">Order status</label>
           <select name="status" id="order-status">
-            <?php foreach ($allowedStatuses as $status): ?>
+            <?php foreach ($nextStatuses as $status): ?>
               <option value="<?php echo $status; ?>" <?php echo $viewOrder['status'] === $status ? 'selected' : ''; ?>>
                 <?php echo ucwords(str_replace('_', ' ', $status)); ?>
               </option>
@@ -115,9 +127,13 @@ if ($viewId > 0) {
           </select>
           <button type="submit" name="update_status" class="btn btn-primary"><i class="fas fa-save"></i> Save Status</button>
         </form>
+        <?php else: ?>
+          <span style="color:var(--gray);font-size:0.9rem;">This order is closed &mdash; no further status changes are allowed.</span>
+        <?php endif; ?>
 
         <?php if ($viewOrder['status'] === 'out_for_delivery'): ?>
         <form method="POST" onsubmit="return confirm('Mark order #<?php echo $viewOrder['id']; ?> as delivered?');">
+          <?php echo csrfField(); ?>
           <input type="hidden" name="order_id" value="<?php echo $viewOrder['id']; ?>">
           <input type="hidden" name="status" value="delivered">
           <input type="hidden" name="redirect_to" value="view">

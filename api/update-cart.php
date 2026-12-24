@@ -7,14 +7,20 @@ if (!isAuthenticated()) {
   exit;
 }
 
+if (!csrfValid(csrfTokenFromRequest())) {
+  http_response_code(403);
+  echo json_encode(['success' => false, 'message' => 'Invalid security token. Please refresh the page and try again.']);
+  exit;
+}
+
 $foodId = (int)($_POST['food_id'] ?? 0);
 $quantity = (int)($_POST['quantity'] ?? 0);
 
-$result = dbQuery("SELECT * FROM foods WHERE id = ?", [$foodId]);
+$result = dbQuery("SELECT * FROM foods WHERE id = ? AND is_available = 1", [$foodId]);
 $food = $result ? $result->fetch_assoc() : null;
 
 if (!$food) {
-  echo json_encode(['success' => false, 'message' => 'Food item not found']);
+  echo json_encode(['success' => false, 'message' => 'Food item not found or unavailable']);
   exit;
 }
 

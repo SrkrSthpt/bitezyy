@@ -28,6 +28,7 @@
     <div class="order-arrived">
       <p><i class="fas fa-motorcycle"></i> Your order has arrived at your doorstep. Please confirm once you receive it.</p>
       <form method="POST" action="" onsubmit="return confirm('Confirm that order #<?php echo (int)$order['id']; ?> was delivered to you?');">
+        <?php echo csrfField(); ?>
         <input type="hidden" name="order_id" value="<?php echo (int)$order['id']; ?>">
         <button type="submit" name="mark_delivered" value="1" class="btn btn-success">
           <i class="fas fa-check-circle"></i> Order Received &mdash; Mark as Delivered

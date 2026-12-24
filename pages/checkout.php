@@ -1,5 +1,7 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (!isAuthenticated()) redirect('/pages/login.php');
+<?php
+$pageTitle = 'Checkout';
+require_once __DIR__ . '/../includes/db.php';
+if (!isAuthenticated()) redirect(loginUrl('/pages/checkout.php'));
 
 $items = cartItems();
 if (empty($items)) redirect('/pages/cart.php');
@@ -17,20 +19,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $address = sanitize($_POST['address'] ?? '');
   $notes = sanitize($_POST['notes'] ?? '');
 
-  if (empty($phone) || empty($address)) {
+  if (!csrfValid($_POST['csrf_token'] ?? '')) {
+    $error = 'Your session expired. Please refresh the page and try again.';
+  } elseif (empty($phone) || empty($address)) {
     $error = 'Please provide a phone number and delivery address.';
   } else {
-    $orderId = dbInsert("INSERT INTO orders (user_id, total, delivery_fee, status, payment_method, delivery_address, phone, notes) VALUES (?, ?, ?, 'pending', 'cod', ?, ?, ?)",
-      [$_SESSION['user_id'], $total, DELIVERY_FEE, $address, $phone, $notes]);
+    $conn = getDB();
+    $conn->begin_transaction();
+    try {
+      $orderId = dbInsert("INSERT INTO orders (user_id, total, delivery_fee, status, payment_method, delivery_address, phone, notes) VALUES (?, ?, ?, 'pending', 'cod', ?, ?, ?)",
+        [$_SESSION['user_id'], $total, DELIVERY_FEE, $address, $phone, $notes]);
+      if (!$orderId) throw new RuntimeException('Order insert failed');
 
-    if ($orderId) {
       foreach ($items as $item) {
         dbInsert("INSERT INTO order_items (order_id, food_id, food_name, quantity, price) VALUES (?, ?, ?, ?, ?)",
           [$orderId, $item['id'], $item['name'], $item['quantity'], $item['price']]);
       }
+      $conn->commit();
       $_SESSION['cart'] = [];
       redirect('/pages/orders.php?success=1');
-    } else {
+    } catch (Throwable $e) {
+      $conn->rollback();
       $error = 'Could not place your order. Please try again.';
     }
   }
@@ -47,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
   <div class="checkout-grid">
     <form method="POST" action="" class="checkout-form" data-validate>
+      <?php echo csrfField(); ?>
       <h3>Delivery Details</h3>
       <div class="form-group">
         <label for="phone">Phone Number</label>

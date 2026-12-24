@@ -1,4 +1,6 @@
-<?php require_once __DIR__ . '/../includes/db.php';
+<?php
+$pageTitle = 'Reset Password';
+require_once __DIR__ . '/../includes/db.php';
 if (isAuthenticated()) redirect('/index.php');
 
 $token = trim($_POST['token'] ?? $_GET['token'] ?? '');
@@ -16,7 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $new = $_POST['new_password'] ?? '';
   $confirm = $_POST['confirm_password'] ?? '';
 
-  if (!$reset) {
+  if (!csrfValid($_POST['csrf_token'] ?? '')) {
+    $error = 'Your session expired. Please refresh the page and try again.';
+  } elseif (!$reset) {
     $error = 'This reset link is invalid or has expired.';
   } elseif ($new === '' || $confirm === '') {
     $error = 'Please fill in both password fields.';
@@ -59,6 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="POST" action="" data-validate>
+      <?php echo csrfField(); ?>
       <input type="hidden" name="token" value="<?php echo htmlspecialchars($token); ?>">
       <div class="form-group">
         <label for="new_password">New Password</label>

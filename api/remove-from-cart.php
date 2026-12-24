@@ -7,6 +7,12 @@ if (!isAuthenticated()) {
   exit;
 }
 
+if (!csrfValid(csrfTokenFromRequest())) {
+  http_response_code(403);
+  echo json_encode(['success' => false, 'message' => 'Invalid security token. Please refresh the page and try again.']);
+  exit;
+}
+
 $foodId = (int)($_POST['food_id'] ?? 0);
 unset($_SESSION['cart'][$foodId]);
 

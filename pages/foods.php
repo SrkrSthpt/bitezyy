@@ -1,4 +1,6 @@
-<?php require_once __DIR__ . '/../includes/db.php';
+<?php
+$pageTitle = 'Browse Foods';
+require_once __DIR__ . '/../includes/db.php';
 
 $searchRaw = trim($_GET['search'] ?? '');
 $search = sanitize($searchRaw);
@@ -18,7 +20,7 @@ if ($restaurantId > 0) {
 }
 if ($searchRaw !== '') {
   $where[] = "(f.name LIKE ? OR f.description LIKE ? OR r.name LIKE ?)";
-  $like = '%' . $searchRaw . '%';
+  $like = likePattern($searchRaw);
   $params[] = $like;
   $params[] = $like;
   $params[] = $like;
@@ -48,7 +50,7 @@ $restaurants = $restResult ? $restResult->fetch_all(MYSQLI_ASSOC) : [];
   </div>
 
   <form class="filter-bar" method="GET" action="">
-    <input type="text" name="search" placeholder="Search dishes or restaurants..." value="<?php echo $search; ?>">
+    <input type="text" name="search" placeholder="Search dishes or restaurants..." value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>">
     <select name="category">
       <option value="0">All Categories</option>
       <?php foreach ($categories as $cat): ?>
@@ -89,8 +91,10 @@ $restaurants = $restResult ? $restResult->fetch_all(MYSQLI_ASSOC) : [];
   <div class="menu-grid">
     <?php foreach ($foods as $item): ?>
       <div class="menu-item-card">
+        <div class="menu-item-img" style="background-image: url('<?php echo htmlspecialchars(foodImageUrl($item['image_url']), ENT_QUOTES, 'UTF-8'); ?>')">
+          <span class="menu-item-badge"><?php echo htmlspecialchars($item['category_name']); ?></span>
+        </div>
         <div class="menu-item-body">
-          <span class="food-category"><?php echo htmlspecialchars($item['category_name']); ?></span>
           <h3><?php echo htmlspecialchars($item['name']); ?></h3>
           <p class="food-restaurant"><i class="fas fa-store"></i> <?php echo htmlspecialchars($item['restaurant_name']); ?></p>
           <p class="food-description"><?php echo htmlspecialchars($item['description']); ?></p>

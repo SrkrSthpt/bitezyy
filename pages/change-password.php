@@ -1,5 +1,7 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (!isAuthenticated()) redirect('/pages/login.php');
+<?php
+$pageTitle = 'Change Password';
+require_once __DIR__ . '/../includes/db.php';
+if (!isAuthenticated()) redirect(loginUrl('/pages/change-password.php'));
 
 $success = '';
 $error = '';
@@ -12,7 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $result = dbQuery("SELECT * FROM users WHERE id = ?", [$_SESSION['user_id']]);
   $user = $result ? $result->fetch_assoc() : null;
 
-  if (!$user) {
+  if (!csrfValid($_POST['csrf_token'] ?? '')) {
+    $error = 'Your session expired. Please refresh the page and try again.';
+  } elseif (!$user) {
     $error = 'User account not found.';
   } elseif ($current === '' || $new === '' || $confirm === '') {
     $error = 'Please fill in all fields.';
@@ -45,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <?php endif; ?>
 
   <form method="POST" action="" data-validate>
+    <?php echo csrfField(); ?>
     <div class="form-group">
       <label for="current_password">Current Password</label>
       <input type="password" id="current_password" name="current_password" required placeholder="Enter your current password">

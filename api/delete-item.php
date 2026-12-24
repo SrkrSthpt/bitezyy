@@ -7,6 +7,12 @@ if (!isAdmin()) {
   exit;
 }
 
+if (!csrfValid(csrfTokenFromRequest())) {
+  http_response_code(403);
+  echo json_encode(['success' => false, 'message' => 'Invalid security token. Please refresh the page and try again.']);
+  exit;
+}
+
 $id = (int)($_POST['id'] ?? 0);
 $type = sanitize($_POST['type'] ?? '');
 

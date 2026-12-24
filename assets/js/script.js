@@ -1,5 +1,25 @@
-const BASE_URL = window.location.origin + '/bitezyy';
-const CURRENCY = 'Rs. ';
+const BITEZYY_CONFIG = window.BITEZYY || {};
+const BASE_URL = BITEZYY_CONFIG.baseUrl || (window.location.origin + '/bitezyy');
+const CURRENCY = BITEZYY_CONFIG.currency || 'Rs. ';
+const CSRF_TOKEN = BITEZYY_CONFIG.csrfToken || '';
+
+function apiFetch(url, options = {}) {
+  const headers = Object.assign({ 'X-CSRF-Token': CSRF_TOKEN }, options.headers || {});
+  return fetch(url, Object.assign({}, options, { headers: headers }));
+}
+
+function currentRelativePath() {
+  let basePath = '';
+  try {
+    basePath = new URL(BASE_URL, window.location.origin).pathname.replace(/\/+$/, '');
+  } catch (e) { /* ignore */ }
+  let path = window.location.pathname;
+  if (basePath && path.indexOf(basePath) === 0) {
+    path = path.slice(basePath.length);
+  }
+  if (!path || path.charAt(0) !== '/') path = '/' + path;
+  return path + window.location.search;
+}
 
 document.addEventListener('DOMContentLoaded', function() {
   initNavbar();
@@ -70,7 +90,7 @@ function addToCart(foodId, button) {
   formData.append('food_id', foodId);
   formData.append('quantity', 1);
 
-  fetch(BASE_URL + '/api/add-to-cart.php', {
+  apiFetch(BASE_URL + '/api/add-to-cart.php', {
     method: 'POST',
     body: formData
   })
@@ -88,7 +108,7 @@ function addToCart(foodId, button) {
       updateCartCount();
       showToast(data.message || 'Added to cart!', 'success');
     } else if (data.redirect) {
-      window.location.href = data.redirect;
+      window.location.href = data.redirect + '?redirect=' + encodeURIComponent(currentRelativePath());
     } else {
       showToast(data.message || 'Failed to add item', 'error');
     }
@@ -108,7 +128,7 @@ function updateCartItem(foodId, change) {
   formData.append('food_id', foodId);
   formData.append('quantity', qty);
 
-  fetch(BASE_URL + '/api/update-cart.php', {
+  apiFetch(BASE_URL + '/api/update-cart.php', {
     method: 'POST',
     body: formData
   })
@@ -136,7 +156,7 @@ function removeCartItem(foodId) {
     setTimeout(function() {
       const formData = new FormData();
       formData.append('food_id', foodId);
-      fetch(BASE_URL + '/api/remove-from-cart.php', { method: 'POST', body: formData })
+      apiFetch(BASE_URL + '/api/remove-from-cart.php', { method: 'POST', body: formData })
         .then(r => r.json())
         .then(data => {
           if (data.success) {
@@ -306,7 +326,7 @@ function deleteItem(type, id) {
   formData.append('id', id);
   formData.append('type', type);
 
-  fetch(BASE_URL + '/api/delete-item.php', {
+  apiFetch(BASE_URL + '/api/delete-item.php', {
     method: 'POST',
     body: formData
   })

@@ -40,6 +40,7 @@ bitezyy/
 │   ├── foods.php       # Food CRUD
 │   ├── restaurants.php # Restaurant CRUD
 │   ├── orders.php      # Order management
+│   ├── order-table.php # Admin order table partial
 │   └── sidebar.php     # Shared admin sidebar
 ├── api/                # AJAX endpoints
 │   ├── add-to-cart.php
@@ -55,11 +56,15 @@ bitezyy/
 ├── includes/
 │   ├── db.php          # DB connection and query helpers
 │   ├── header.php
-│   └── footer.php
+│   ├── footer.php
+│   └── order-card.php  # Customer order card partial
 ├── pages/
 │   ├── login.php
 │   ├── signup.php
 │   ├── logout.php
+│   ├── forgot-password.php
+│   ├── reset-password.php
+│   ├── change-password.php
 │   ├── restaurants.php
 │   ├── restaurant.php
 │   ├── foods.php
@@ -87,6 +92,13 @@ bitezyy/
 |----------|------------------------|----------|
 | Admin    | admin@bitezyy.com      | password |
 | Customer | customer@bitezyy.com   | password |
+
+## Known Limitations
+
+- **Cash on Delivery only** — no online payment gateway is integrated.
+- **Demo password reset** — email delivery is not configured, so the reset link is shown on screen after submitting the email address. In a real deployment the link would only be sent privately by email.
+- **One cart, many restaurants** — a single order can contain dishes from more than one restaurant.
+- **Delivery confirmation** — customers can confirm receipt once the admin marks an order as "On the Way".
 
 ## License
 

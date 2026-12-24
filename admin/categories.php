@@ -1,22 +1,30 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (!isAdmin()) redirect('/pages/login.php');
+<?php
+$pageTitle = 'Manage Categories';
+require_once __DIR__ . '/../includes/db.php';
+if (!isAdmin()) redirect(loginUrl('/admin/categories.php'));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+  if (!csrfValid($_POST['csrf_token'] ?? '')) redirect('/admin/categories.php');
+
   $name = sanitize($_POST['name'] ?? '');
   $icon = sanitize($_POST['icon'] ?? 'fa-utensils');
   $id = (int)($_POST['id'] ?? 0);
 
-  if ($name !== '') {
-    $dupe = dbQuery("SELECT id FROM categories WHERE name = ? AND id != ?", [$name, $id]);
-    if (!$dupe || $dupe->num_rows === 0) {
-      if ($_POST['action'] === 'add') {
-        dbInsert("INSERT INTO categories (name, icon) VALUES (?, ?)", [$name, $icon ?: 'fa-utensils']);
-      } else {
-        dbQuery("UPDATE categories SET name = ?, icon = ? WHERE id = ?", [$name, $icon ?: 'fa-utensils', $id]);
-      }
-    }
+  if ($name === '') {
+    redirect('/admin/categories.php?error=required');
   }
-  redirect('/admin/categories.php');
+
+  $dupe = dbQuery("SELECT id FROM categories WHERE name = ? AND id != ?", [$name, $id]);
+  if ($dupe && $dupe->num_rows > 0) {
+    redirect('/admin/categories.php?error=duplicate');
+  }
+
+  if ($_POST['action'] === 'add') {
+    dbInsert("INSERT INTO categories (name, icon) VALUES (?, ?)", [$name, $icon ?: 'fa-utensils']);
+  } else {
+    dbQuery("UPDATE categories SET name = ?, icon = ? WHERE id = ?", [$name, $icon ?: 'fa-utensils', $id]);
+  }
+  redirect('/admin/categories.php?saved=1');
 }
 
 $result = dbQuery("SELECT c.*, COUNT(f.id) AS food_count FROM categories c LEFT JOIN foods f ON f.category_id = c.id GROUP BY c.id ORDER BY c.name");
@@ -32,6 +40,14 @@ $categories = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
       <h2>Manage Categories</h2>
       <button class="btn btn-primary" onclick="openCategoryModal()"><i class="fas fa-plus"></i> Add Category</button>
     </div>
+
+    <?php if (($_GET['error'] ?? '') === 'duplicate'): ?>
+      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> A category with this name already exists.</div>
+    <?php elseif (($_GET['error'] ?? '') === 'required'): ?>
+      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Category name is required.</div>
+    <?php elseif (isset($_GET['saved'])): ?>
+      <div class="alert alert-success"><i class="fas fa-check-circle"></i> Category saved successfully.</div>
+    <?php endif; ?>
 
     <div class="table-container">
       <div class="table-wrapper">
@@ -74,6 +90,7 @@ $categories = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
   <div class="modal">
     <h3 id="categoryModalTitle">Add Category</h3>
     <form method="POST">
+      <?php echo csrfField(); ?>
       <input type="hidden" name="action" id="categoryAction" value="add">
       <input type="hidden" name="id" id="categoryId" value="">
       <div class="form-group">

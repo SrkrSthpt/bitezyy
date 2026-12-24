@@ -1,5 +1,7 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (!isAdmin()) redirect('/pages/login.php');
+<?php
+$pageTitle = 'Admin Dashboard';
+require_once __DIR__ . '/../includes/db.php';
+if (!isAdmin()) redirect(loginUrl('/admin/index.php'));
 
 function scalar($sql, $params = []) {
   $result = dbQuery($sql, $params);

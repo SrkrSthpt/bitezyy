@@ -1,5 +1,7 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (!isAuthenticated()) redirect('/pages/login.php');
+<?php
+$pageTitle = 'Your Cart';
+require_once __DIR__ . '/../includes/db.php';
+if (!isAuthenticated()) redirect(loginUrl('/pages/cart.php'));
 
 $items = cartItems();
 $subtotal = 0;

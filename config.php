@@ -36,7 +36,30 @@ error_reporting(E_ALL);
 ini_set('display_errors', 0);
 
 function sanitize($input) {
-  return htmlspecialchars(strip_tags(trim($input)), ENT_QUOTES, 'UTF-8');
+  return trim((string)$input);
+}
+
+function likePattern($input) {
+  return '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], (string)$input) . '%';
+}
+
+function csrfToken() {
+  if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+  }
+  return $_SESSION['csrf_token'];
+}
+
+function csrfField() {
+  return '<input type="hidden" name="csrf_token" value="' . htmlspecialchars(csrfToken(), ENT_QUOTES, 'UTF-8') . '">';
+}
+
+function csrfTokenFromRequest() {
+  return $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+}
+
+function csrfValid($token) {
+  return is_string($token) && $token !== '' && hash_equals(csrfToken(), $token);
 }
 
 function isAuthenticated() {
@@ -52,10 +75,48 @@ function redirect($path) {
   exit();
 }
 
+/**
+ * Accept only same-site relative paths (e.g. "/pages/cart.php?x=1").
+ * Used for the ?redirect= parameter so login/signup can return users
+ * to the page they were on before.
+ */
+function safeRedirectPath($path) {
+  if (!is_string($path) || $path === '') return '';
+  if ($path[0] !== '/' || str_starts_with($path, '//')) return '';
+  if (str_contains($path, '\\') || preg_match('/[\x00-\x1F\x7F]/', $path)) return '';
+  return $path;
+}
+
+function loginUrl($returnPath = '') {
+  $returnPath = safeRedirectPath($returnPath);
+  return '/pages/login.php' . ($returnPath !== '' ? '?redirect=' . urlencode($returnPath) : '');
+}
+
+function foodImageUrl($imageUrl) {
+  return !empty($imageUrl)
+    ? $imageUrl
+    : 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600';
+}
+
+function restaurantImageUrl($imageUrl) {
+  return !empty($imageUrl)
+    ? $imageUrl
+    : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600';
+}
+
 function cartCount() {
+  $cart = $_SESSION['cart'] ?? [];
+  if (empty($cart)) return 0;
+
+  $ids = array_map('intval', array_keys($cart));
+  $placeholders = implode(',', array_fill(0, count($ids), '?'));
+  $result = dbQuery("SELECT id FROM foods WHERE is_available = 1 AND id IN ($placeholders)", $ids);
+
   $count = 0;
-  foreach ($_SESSION['cart'] ?? [] as $qty) {
-    $count += (int)$qty;
+  if ($result) {
+    while ($row = $result->fetch_assoc()) {
+      $count += (int)($cart[(int)$row['id']] ?? 0);
+    }
   }
   return $count;
 }
@@ -63,7 +124,7 @@ function cartCount() {
 function cartItems() {
   $items = [];
   foreach ($_SESSION['cart'] ?? [] as $foodId => $qty) {
-    $result = dbQuery("SELECT f.*, r.name AS restaurant_name FROM foods f JOIN restaurants r ON f.restaurant_id = r.id WHERE f.id = ?", [(int)$foodId]);
+    $result = dbQuery("SELECT f.*, r.name AS restaurant_name FROM foods f JOIN restaurants r ON f.restaurant_id = r.id WHERE f.id = ? AND f.is_available = 1", [(int)$foodId]);
     if ($result && $food = $result->fetch_assoc()) {
       $food['quantity'] = (int)$qty;
       $food['subtotal'] = $food['price'] * $qty;
@@ -79,6 +140,16 @@ function orderStatusSteps() {
     'preparing'       => ['label' => 'Preparing', 'icon' => 'fa-fire'],
     'out_for_delivery'=> ['label' => 'On the Way', 'icon' => 'fa-motorcycle'],
     'delivered'       => ['label' => 'Delivered', 'icon' => 'fa-check-circle']
+  ];
+}
+
+function orderStatusTransitions() {
+  return [
+    'pending'          => ['pending', 'preparing', 'cancelled'],
+    'preparing'        => ['preparing', 'out_for_delivery', 'cancelled'],
+    'out_for_delivery' => ['out_for_delivery', 'delivered', 'cancelled'],
+    'delivered'        => ['delivered'],
+    'cancelled'        => ['cancelled'],
   ];
 }
 

@@ -1,5 +1,9 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (isAuthenticated()) redirect('/index.php');
+<?php
+$pageTitle = 'Sign Up';
+require_once __DIR__ . '/../includes/db.php';
+
+$redirectTo = safeRedirectPath($_POST['redirect'] ?? $_GET['redirect'] ?? '');
+if (isAuthenticated()) redirect($redirectTo !== '' ? $redirectTo : '/index.php');
 
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -10,7 +14,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $password = $_POST['password'] ?? '';
   $confirm = $_POST['confirm_password'] ?? '';
 
-  if (empty($name) || empty($email) || empty($password)) {
+  if (!csrfValid($_POST['csrf_token'] ?? '')) {
+    $error = 'Your session expired. Please refresh the page and try again.';
+  } elseif (empty($name) || empty($email) || empty($password)) {
     $error = 'Please fill in all required fields.';
   } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     $error = 'Please enter a valid email address.';
@@ -27,11 +33,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       $userId = dbInsert("INSERT INTO users (name, email, password, phone, address) VALUES (?, ?, ?, ?, ?)",
         [$name, $email, $hash, $phone, $address]);
 
+      session_regenerate_id(true);
+      unset($_SESSION['csrf_token']);
       $_SESSION['user_id'] = $userId;
       $_SESSION['user_name'] = $name;
       $_SESSION['email'] = $email;
       $_SESSION['role'] = 'customer';
-      redirect('/index.php');
+      redirect($redirectTo !== '' ? $redirectTo : '/index.php');
     }
   }
 }
@@ -47,6 +55,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <?php endif; ?>
 
   <form method="POST" action="" data-validate>
+    <?php echo csrfField(); ?>
+    <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirectTo, ENT_QUOTES, 'UTF-8'); ?>">
     <div class="form-group">
       <label for="name">Full Name</label>
       <input type="text" id="name" name="name" required placeholder="Your name" value="<?php echo htmlspecialchars($_POST['name'] ?? ''); ?>">
@@ -81,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </form>
 
   <div class="form-footer">
-    Already have an account? <a href="login.php">Sign In</a>
+    Already have an account? <a href="login.php<?php echo $redirectTo !== '' ? '?redirect=' . urlencode($redirectTo) : ''; ?>">Sign In</a>
   </div>
 </div>
 

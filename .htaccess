@@ -1,8 +1,10 @@
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    RewriteRule ^\.git(/|$) - [F,L]
     RewriteRule ^includes(/|$) - [F,L]
     RewriteRule ^database(/|$) - [F,L]
     RewriteRule ^config\.php$ - [F,L]
+    RewriteRule ^AGENTS\.md$ - [F,L]
 </IfModule>
 
 <FilesMatch "^(\.env|\.gitignore)$">

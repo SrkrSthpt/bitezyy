@@ -1,5 +1,8 @@
-<?php require_once __DIR__ . '/includes/db.php'; ?>
-<?php include __DIR__ . '/includes/header.php'; ?>
+<?php
+$pageTitle = 'Home';
+require_once __DIR__ . '/includes/db.php';
+include __DIR__ . '/includes/header.php';
+?>
 
 <section class="hero">
   <div class="hero-slider">
@@ -48,17 +51,19 @@
   <div style="max-width: 1200px; margin: 0 auto;">
     <div class="restaurant-grid">
       <?php
-      $restaurants = dbQuery("SELECT r.*, COUNT(f.id) AS food_count FROM restaurants r LEFT JOIN foods f ON f.restaurant_id = r.id GROUP BY r.id ORDER BY r.id DESC LIMIT 6");
+      $restaurants = dbQuery("SELECT r.*, COUNT(f.id) AS food_count, ROUND(AVG(f.rating), 1) AS avg_rating FROM restaurants r LEFT JOIN foods f ON f.restaurant_id = r.id GROUP BY r.id ORDER BY r.id DESC LIMIT 6");
       if ($restaurants && $restaurants->num_rows > 0):
         while ($r = $restaurants->fetch_assoc()):
-          $img = !empty($r['image_url'])
-            ? $r['image_url']
-            : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600';
+          $img = restaurantImageUrl($r['image_url']);
       ?>
       <div class="restaurant-card" onclick="window.location.href='<?php echo SITE_URL; ?>/pages/restaurant.php?id=<?php echo $r['id']; ?>'">
-        <div class="restaurant-card-img" style="background-image: url('<?php echo htmlspecialchars($img); ?>')">
+        <div class="restaurant-card-img" style="background-image: url('<?php echo htmlspecialchars($img, ENT_QUOTES, 'UTF-8'); ?>')">
           <div class="overlay"></div>
-          <div class="rating"><i class="fas fa-star"></i> 4.5</div>
+          <?php if ($r['avg_rating'] !== null): ?>
+            <div class="rating"><i class="fas fa-star"></i> <?php echo number_format((float)$r['avg_rating'], 1); ?></div>
+          <?php else: ?>
+            <div class="rating">New</div>
+          <?php endif; ?>
         </div>
         <div class="restaurant-card-body">
           <h3><?php echo htmlspecialchars($r['name']); ?></h3>
@@ -81,14 +86,18 @@
   </div>
   <div class="menu-grid">
     <?php
-    $popular = dbQuery("SELECT f.*, r.name AS restaurant_name FROM foods f JOIN restaurants r ON f.restaurant_id = r.id WHERE f.is_available = 1 ORDER BY f.rating DESC, f.name LIMIT 8");
+    $popular = dbQuery("SELECT f.*, r.name AS restaurant_name, c.name AS category_name FROM foods f JOIN restaurants r ON f.restaurant_id = r.id JOIN categories c ON f.category_id = c.id WHERE f.is_available = 1 ORDER BY f.rating DESC, f.name LIMIT 8");
     if ($popular && $popular->num_rows > 0):
       while ($item = $popular->fetch_assoc()):
     ?>
     <div class="menu-item-card">
+      <div class="menu-item-img" style="background-image: url('<?php echo htmlspecialchars(foodImageUrl($item['image_url']), ENT_QUOTES, 'UTF-8'); ?>')">
+        <span class="menu-item-badge"><?php echo htmlspecialchars($item['category_name']); ?></span>
+      </div>
       <div class="menu-item-body">
         <h3><?php echo htmlspecialchars($item['name']); ?></h3>
         <p class="food-restaurant"><i class="fas fa-store"></i> <?php echo htmlspecialchars($item['restaurant_name']); ?></p>
+        <p class="food-description"><?php echo htmlspecialchars($item['description']); ?></p>
         <div class="menu-item-rating">
           <i class="fas fa-star"></i> <?php echo number_format((float)$item['rating'], 1); ?>
         </div>

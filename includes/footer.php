@@ -47,6 +47,13 @@
   </div>
 </footer>
 
+<script>
+  window.BITEZYY = {
+    baseUrl: <?php echo json_encode(SITE_URL, JSON_UNESCAPED_SLASHES); ?>,
+    currency: <?php echo json_encode(CURRENCY, JSON_UNESCAPED_UNICODE); ?>,
+    csrfToken: <?php echo json_encode(csrfToken()); ?>
+  };
+</script>
 <script src="<?php echo SITE_URL; ?>/assets/js/script.js"></script>
 </body>
 </html>

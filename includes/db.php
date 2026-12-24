@@ -5,7 +5,7 @@ function getDB() {
   static $conn = null;
   if ($conn === null) {
     try {
-      $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+      $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, (int)DB_PORT);
       if ($conn->connect_error) {
         throw new Exception('Connection failed: ' . $conn->connect_error);
       }

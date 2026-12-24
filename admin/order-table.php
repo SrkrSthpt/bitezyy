@@ -21,6 +21,7 @@
     </thead>
     <tbody>
       <?php foreach ($orders as $o): ?>
+      <?php $nextStatuses = orderStatusTransitions()[$o['status']] ?? [$o['status']]; ?>
       <tr>
         <td><strong>#<?php echo $o['id']; ?></strong></td>
         <td><?php echo htmlspecialchars($o['customer_name']); ?></td>
@@ -32,11 +33,13 @@
         <td><?php echo date('M d, h:i A', strtotime($o['created_at'])); ?></td>
         <td>
           <div class="action-btns">
+            <?php if (count($nextStatuses) > 1): ?>
             <form method="POST" style="display:flex;gap:6px;align-items:center;">
+              <?php echo csrfField(); ?>
               <input type="hidden" name="order_id" value="<?php echo $o['id']; ?>">
               <input type="hidden" name="redirect_to" value="list">
               <select name="status" style="padding:6px;border-radius:6px;border:1px solid var(--border);font-family:inherit;font-size:0.8rem;">
-                <?php foreach ($allowedStatuses as $status): ?>
+                <?php foreach ($nextStatuses as $status): ?>
                   <option value="<?php echo $status; ?>" <?php echo $o['status'] === $status ? 'selected' : ''; ?>>
                     <?php echo ucwords(str_replace('_', ' ', $status)); ?>
                   </option>
@@ -44,8 +47,10 @@
               </select>
               <button type="submit" name="update_status" class="btn-edit"><i class="fas fa-check"></i> Update</button>
             </form>
+            <?php endif; ?>
             <?php if ($o['status'] === 'out_for_delivery'): ?>
             <form method="POST" onsubmit="return confirm('Mark order #<?php echo $o['id']; ?> as delivered?');">
+              <?php echo csrfField(); ?>
               <input type="hidden" name="order_id" value="<?php echo $o['id']; ?>">
               <input type="hidden" name="status" value="delivered">
               <input type="hidden" name="redirect_to" value="list">

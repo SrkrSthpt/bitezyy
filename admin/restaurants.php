@@ -1,23 +1,34 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (!isAdmin()) redirect('/pages/login.php');
+<?php
+$pageTitle = 'Manage Restaurants';
+require_once __DIR__ . '/../includes/db.php';
+if (!isAdmin()) redirect(loginUrl('/admin/restaurants.php'));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+  if (!csrfValid($_POST['csrf_token'] ?? '')) redirect('/admin/restaurants.php');
+
   $name = sanitize($_POST['name'] ?? '');
   $location = sanitize($_POST['location'] ?? '');
   $phone = sanitize($_POST['phone'] ?? '');
   $imageUrl = sanitize($_POST['image_url'] ?? '');
   $id = (int)($_POST['id'] ?? 0);
 
-  if ($name !== '') {
-    if ($_POST['action'] === 'add') {
-      dbInsert("INSERT INTO restaurants (name, location, phone, image_url) VALUES (?, ?, ?, ?)",
-        [$name, $location, $phone, $imageUrl]);
-    } else {
-      dbQuery("UPDATE restaurants SET name = ?, location = ?, phone = ?, image_url = ? WHERE id = ?",
-        [$name, $location, $phone, $imageUrl, $id]);
-    }
+  if ($name === '') {
+    redirect('/admin/restaurants.php?error=required');
   }
-  redirect('/admin/restaurants.php');
+
+  $dupe = dbQuery("SELECT id FROM restaurants WHERE name = ? AND location = ? AND id != ?", [$name, $location, $id]);
+  if ($dupe && $dupe->num_rows > 0) {
+    redirect('/admin/restaurants.php?error=duplicate');
+  }
+
+  if ($_POST['action'] === 'add') {
+    dbInsert("INSERT INTO restaurants (name, location, phone, image_url) VALUES (?, ?, ?, ?)",
+      [$name, $location, $phone, $imageUrl]);
+  } else {
+    dbQuery("UPDATE restaurants SET name = ?, location = ?, phone = ?, image_url = ? WHERE id = ?",
+      [$name, $location, $phone, $imageUrl, $id]);
+  }
+  redirect('/admin/restaurants.php?saved=1');
 }
 
 $result = dbQuery("SELECT r.*, COUNT(f.id) AS food_count FROM restaurants r LEFT JOIN foods f ON f.restaurant_id = r.id GROUP BY r.id ORDER BY r.name");
@@ -33,6 +44,14 @@ $restaurants = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
       <h2>Manage Restaurants</h2>
       <button class="btn btn-primary" onclick="openRestaurantModal()"><i class="fas fa-plus"></i> Add Restaurant</button>
     </div>
+
+    <?php if (($_GET['error'] ?? '') === 'duplicate'): ?>
+      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> A restaurant with this name and location already exists.</div>
+    <?php elseif (($_GET['error'] ?? '') === 'required'): ?>
+      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Restaurant name is required.</div>
+    <?php elseif (isset($_GET['saved'])): ?>
+      <div class="alert alert-success"><i class="fas fa-check-circle"></i> Restaurant saved successfully.</div>
+    <?php endif; ?>
 
     <div class="table-container">
       <div class="table-wrapper">
@@ -77,6 +96,7 @@ $restaurants = $result ? $result->fetch_all(MYSQLI_ASSOC) : [];
   <div class="modal">
     <h3 id="restaurantModalTitle">Add Restaurant</h3>
     <form method="POST">
+      <?php echo csrfField(); ?>
       <input type="hidden" name="action" id="restaurantAction" value="add">
       <input type="hidden" name="id" id="restaurantId" value="">
       <div class="form-group">

@@ -1,27 +1,34 @@
-<?php require_once __DIR__ . '/../includes/db.php';
-if (!isAdmin()) redirect('/pages/login.php');
+<?php
+$pageTitle = 'Manage Foods';
+require_once __DIR__ . '/../includes/db.php';
+if (!isAdmin()) redirect(loginUrl('/admin/foods.php'));
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+  if (!csrfValid($_POST['csrf_token'] ?? '')) redirect('/admin/foods.php');
+
   $name = sanitize($_POST['name'] ?? '');
   $restaurantId = (int)($_POST['restaurant_id'] ?? 0);
   $categoryId = (int)($_POST['category_id'] ?? 0);
   $description = sanitize($_POST['description'] ?? '');
   $price = (float)($_POST['price'] ?? 0);
-  $rating = min(5, max(0, (float)($_POST['rating'] ?? 4.5)));
+  $ratingInput = trim((string)($_POST['rating'] ?? ''));
+  $rating = $ratingInput === '' ? 4.5 : min(5, max(0, (float)$ratingInput));
   $imageUrl = sanitize($_POST['image_url'] ?? '');
   $available = isset($_POST['is_available']) ? 1 : 0;
   $id = (int)($_POST['id'] ?? 0);
 
-  if ($name !== '' && $restaurantId > 0 && $categoryId > 0 && $price > 0) {
-    if ($_POST['action'] === 'add') {
-      dbInsert("INSERT INTO foods (restaurant_id, category_id, name, description, price, rating, image_url, is_available) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        [$restaurantId, $categoryId, $name, $description, $price, $rating, $imageUrl, $available]);
-    } else {
-      dbQuery("UPDATE foods SET restaurant_id = ?, category_id = ?, name = ?, description = ?, price = ?, rating = ?, image_url = ?, is_available = ? WHERE id = ?",
-        [$restaurantId, $categoryId, $name, $description, $price, $rating, $imageUrl, $available, $id]);
-    }
+  if ($name === '' || $restaurantId <= 0 || $categoryId <= 0 || $price <= 0) {
+    redirect('/admin/foods.php?error=invalid');
   }
-  redirect('/admin/foods.php');
+
+  if ($_POST['action'] === 'add') {
+    dbInsert("INSERT INTO foods (restaurant_id, category_id, name, description, price, rating, image_url, is_available) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      [$restaurantId, $categoryId, $name, $description, $price, $rating, $imageUrl, $available]);
+  } else {
+    dbQuery("UPDATE foods SET restaurant_id = ?, category_id = ?, name = ?, description = ?, price = ?, rating = ?, image_url = ?, is_available = ? WHERE id = ?",
+      [$restaurantId, $categoryId, $name, $description, $price, $rating, $imageUrl, $available, $id]);
+  }
+  redirect('/admin/foods.php?saved=1');
 }
 
 $foodsResult = dbQuery("SELECT f.*, r.name AS restaurant_name, c.name AS category_name
@@ -47,6 +54,12 @@ $categories = $categoriesResult ? $categoriesResult->fetch_all(MYSQLI_ASSOC) : [
       <h2>Manage Foods</h2>
       <button class="btn btn-primary" onclick="openFoodModal()"><i class="fas fa-plus"></i> Add Food</button>
     </div>
+
+    <?php if (($_GET['error'] ?? '') === 'invalid'): ?>
+      <div class="alert alert-danger"><i class="fas fa-exclamation-circle"></i> Please enter a food name, choose a restaurant and category, and set a price greater than 0.</div>
+    <?php elseif (isset($_GET['saved'])): ?>
+      <div class="alert alert-success"><i class="fas fa-check-circle"></i> Food item saved successfully.</div>
+    <?php endif; ?>
 
     <div class="table-container">
       <div class="table-wrapper">
@@ -99,6 +112,7 @@ $categories = $categoriesResult ? $categoriesResult->fetch_all(MYSQLI_ASSOC) : [
   <div class="modal">
     <h3 id="foodModalTitle">Add Food</h3>
     <form method="POST">
+      <?php echo csrfField(); ?>
       <input type="hidden" name="action" id="foodAction" value="add">
       <input type="hidden" name="id" id="foodId" value="">
       <div class="form-group">
