@@ -74,7 +74,12 @@ $restaurants = $restResult ? $restResult->fetch_all(MYSQLI_ASSOC) : [];
   </form>
 
   <div class="category-pills">
-    <a class="pill <?php echo $categoryId === 0 ? 'active' : ''; ?>" href="foods.php<?php echo $searchRaw !== '' ? '?search=' . urlencode($searchRaw) : ''; ?>">All</a>
+    <?php
+      $allQuery = [];
+      if ($searchRaw !== '') $allQuery['search'] = $searchRaw;
+      if ($restaurantId) $allQuery['restaurant'] = $restaurantId;
+    ?>
+    <a class="pill <?php echo $categoryId === 0 ? 'active' : ''; ?>" href="foods.php<?php echo $allQuery ? '?' . http_build_query($allQuery) : ''; ?>">All</a>
     <?php foreach ($categories as $cat): ?>
       <?php
         $query = ['category' => $cat['id']];

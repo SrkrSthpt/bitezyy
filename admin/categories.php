@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'Manage Categories';
 require_once __DIR__ . '/../includes/db.php';
-if (!isAdmin()) redirect(loginUrl('/admin/categories.php'));
+requireAdmin('/admin/categories.php');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
   if (!csrfValid($_POST['csrf_token'] ?? '')) redirect('/admin/categories.php');

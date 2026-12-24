@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'Manage Orders';
 require_once __DIR__ . '/../includes/db.php';
-if (!isAdmin()) redirect(loginUrl('/admin/orders.php'));
+requireAdmin('/admin/orders.php');
 
 $allowedStatuses = ['pending', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'];
 $statusTransitions = orderStatusTransitions();

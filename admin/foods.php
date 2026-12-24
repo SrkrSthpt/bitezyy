@@ -1,7 +1,7 @@
 <?php
 $pageTitle = 'Manage Foods';
 require_once __DIR__ . '/../includes/db.php';
-if (!isAdmin()) redirect(loginUrl('/admin/foods.php'));
+requireAdmin('/admin/foods.php');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
   if (!csrfValid($_POST['csrf_token'] ?? '')) redirect('/admin/foods.php');
@@ -21,12 +21,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     redirect('/admin/foods.php?error=invalid');
   }
 
-  if ($_POST['action'] === 'add') {
-    dbInsert("INSERT INTO foods (restaurant_id, category_id, name, description, price, rating, image_url, is_available) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      [$restaurantId, $categoryId, $name, $description, $price, $rating, $imageUrl, $available]);
-  } else {
-    dbQuery("UPDATE foods SET restaurant_id = ?, category_id = ?, name = ?, description = ?, price = ?, rating = ?, image_url = ?, is_available = ? WHERE id = ?",
-      [$restaurantId, $categoryId, $name, $description, $price, $rating, $imageUrl, $available, $id]);
+  $restaurantExists = dbQuery("SELECT id FROM restaurants WHERE id = ?", [$restaurantId]);
+  $categoryExists = dbQuery("SELECT id FROM categories WHERE id = ?", [$categoryId]);
+  if (!$restaurantExists || $restaurantExists->num_rows === 0 || !$categoryExists || $categoryExists->num_rows === 0) {
+    redirect('/admin/foods.php?error=invalid');
+  }
+
+  try {
+    if ($_POST['action'] === 'add') {
+      dbInsert("INSERT INTO foods (restaurant_id, category_id, name, description, price, rating, image_url, is_available) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [$restaurantId, $categoryId, $name, $description, $price, $rating, $imageUrl, $available]);
+    } else {
+      dbQuery("UPDATE foods SET restaurant_id = ?, category_id = ?, name = ?, description = ?, price = ?, rating = ?, image_url = ?, is_available = ? WHERE id = ?",
+        [$restaurantId, $categoryId, $name, $description, $price, $rating, $imageUrl, $available, $id]);
+    }
+  } catch (Throwable $e) {
+    redirect('/admin/foods.php?error=invalid');
   }
   redirect('/admin/foods.php?saved=1');
 }

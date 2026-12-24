@@ -3,6 +3,10 @@
  * Admin order table partial.
  * Expects: $orders (array), $allowedStatuses (array), $emptyText (string).
  */
+if (!defined('SITE_URL')) {
+  http_response_code(403);
+  exit('Forbidden');
+}
 ?>
 <div class="table-wrapper">
   <table>

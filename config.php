@@ -92,6 +92,20 @@ function loginUrl($returnPath = '') {
   return '/pages/login.php' . ($returnPath !== '' ? '?redirect=' . urlencode($returnPath) : '');
 }
 
+/**
+ * Gate for admin-only pages.
+ * Guests are sent to login (and brought back afterwards); logged-in customers
+ * are sent home instead of looping between the login page and the admin page.
+ */
+function requireAdmin($returnPath = '/index.php') {
+  if (!isAuthenticated()) {
+    redirect(loginUrl($returnPath));
+  }
+  if (!isAdmin()) {
+    redirect('/index.php');
+  }
+}
+
 function foodImageUrl($imageUrl) {
   return !empty($imageUrl)
     ? $imageUrl
