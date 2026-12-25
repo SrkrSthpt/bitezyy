@@ -17,5 +17,6 @@ Desktop.ini
 .vscode/
 .idea/
 
-# Vendor (not needed for XAMPP)
-vendor/
+# Composer dependencies at the project root (not needed for XAMPP).
+# Front-end libraries live in assets/vendor/ and are committed.
+/vendor/

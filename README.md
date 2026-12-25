@@ -28,8 +28,9 @@ A simple, complete food ordering web app built with **HTML, CSS, JavaScript, PHP
 | Backend   | PHP 8.x                 |
 | Database  | MySQL (XAMPP)           |
 | Server    | Apache (XAMPP)          |
-| Fonts     | Google Fonts (Poppins)  |
-| Icons     | Font Awesome 6.4        |
+| Fonts     | Poppins (self-hosted in `assets/vendor/poppins`) |
+| Icons     | Font Awesome 6.4 (self-hosted in `assets/vendor/fontawesome`) |
+| Images    | Bundled locally in `assets/images` |
 
 ## Project Structure
 
@@ -51,7 +52,9 @@ bitezyy/
 │   └── delete-item.php
 ├── assets/
 │   ├── css/style.css
-│   └── js/script.js
+│   ├── js/script.js
+│   ├── images/         # Local hero, food and restaurant images
+│   └── vendor/         # Self-hosted Poppins fonts and Font Awesome 6.4
 ├── database/
 │   └── schema.sql      # Schema + demo data
 ├── includes/
@@ -86,6 +89,8 @@ bitezyy/
 4. **Import the database** — open `http://localhost/phpmyadmin`, create/select `bitezyy`, and import `database/schema.sql` (or run `mysql -u root < database/schema.sql`).
 5. **Configure environment** — copy `.env.example` to `.env` and adjust credentials if needed (default: root with no password).
 6. **Open the app** — http://localhost/bitezyy
+
+All images, fonts and icons are bundled locally, so the app works without an internet connection. Dates are shown in Nepal time (`Asia/Kathmandu`), matching the MySQL session timezone set by the app.
 
 ## Default Logins
 

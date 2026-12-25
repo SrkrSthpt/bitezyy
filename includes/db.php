@@ -10,6 +10,9 @@ function getDB() {
         throw new Exception('Connection failed: ' . $conn->connect_error);
       }
       $conn->set_charset('utf8mb4');
+      // Match PHP's timezone (Asia/Kathmandu, UTC+05:45) so NOW() and
+      // created_at values line up with dates rendered by PHP.
+      $conn->query("SET time_zone = '+05:45'");
     } catch (Exception $e) {
       die('Database connection error. Please check your configuration.');
     }

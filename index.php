@@ -6,10 +6,9 @@ include __DIR__ . '/includes/header.php';
 
 <section class="hero">
   <div class="hero-slider">
-    <div class="hero-slide active" style="background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1600')"></div>
-    <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=1600')"></div>
-    <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1600')"></div>
-    <div class="hero-slide" style="background-image: url('https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=1600')"></div>
+    <?php for ($i = 1; $i <= 4; $i++): ?>
+      <div class="hero-slide<?php echo $i === 1 ? ' active' : ''; ?>" style="background-image: url('<?php echo SITE_URL; ?>/assets/images/hero/hero-<?php echo $i; ?>.jpg')"></div>
+    <?php endfor; ?>
   </div>
   <div class="hero-overlay">
     <h1>Delicious Food, <span>Delivered Fast</span></h1>

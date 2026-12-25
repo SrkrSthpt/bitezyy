@@ -93,26 +93,26 @@ INSERT INTO categories (name, icon) VALUES
 
 -- Nearby restaurants (Nepali)
 INSERT INTO restaurants (name, location, phone, image_url) VALUES
-('Momo Hut', 'Thamel, Kathmandu', '9801000001', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Momo_food.jpg/960px-Momo_food.jpg'),
-('Newari Kitchen', 'Patan, Lalitpur', '9801000002', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Newari_Khaja_Set_2.jpg/960px-Newari_Khaja_Set_2.jpg'),
-('Himalayan Bhojanalaya', 'New Baneshwor, Kathmandu', '9801000003', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Dal_bhat.jpg/960px-Dal_bhat.jpg'),
-('Thamel Street Food', 'Thamel, Kathmandu', '9801000004', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Buff_Chowmein.jpg/960px-Buff_Chowmein.jpg'),
-('Chiya & Sweets House', 'Bhaktapur Durbar Square, Bhaktapur', '9801000005', 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Chiya_Sel_Roti.jpg/960px-Chiya_Sel_Roti.jpg');
+('Momo Hut', 'Thamel, Kathmandu', '9801000001', 'assets/images/restaurants/momo-hut.jpg'),
+('Newari Kitchen', 'Patan, Lalitpur', '9801000002', 'assets/images/restaurants/newari-kitchen.jpg'),
+('Himalayan Bhojanalaya', 'New Baneshwor, Kathmandu', '9801000003', 'assets/images/restaurants/himalayan-bhojanalaya.jpg'),
+('Thamel Street Food', 'Thamel, Kathmandu', '9801000004', 'assets/images/restaurants/thamel-street-food.jpg'),
+('Chiya & Sweets House', 'Bhaktapur Durbar Square, Bhaktapur', '9801000005', 'assets/images/restaurants/chiya-sweets-house.jpg');
 
 -- Food items (prices in Nepali Rupees)
 INSERT INTO foods (restaurant_id, category_id, name, description, price, rating, image_url) VALUES
-(1, 1, 'Steam Buff Momo', 'Juicy buffalo momo steamed to perfection, served with tomato achar', 250.00, 4.8, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Buff_Momo_1.jpg/960px-Buff_Momo_1.jpg'),
-(1, 1, 'Jhol Momo', 'Momo swimming in spicy sesame-tomato jhol soup', 280.00, 4.7, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Jhol_Momo.jpg/960px-Jhol_Momo.jpg'),
-(1, 1, 'Chilli Momo', 'Fried momo tossed in fiery chilli sauce with onions and capsicum', 300.00, 4.6, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Chilli_Momo.jpg/960px-Chilli_Momo.jpg'),
-(2, 2, 'Newari Khaja Set', 'Chiura, bhatmas, aloo, tama, achar and grilled meat - the classic Newari platter', 450.00, 4.9, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Newari_Khaja_Set_1.jpg/960px-Newari_Khaja_Set_1.jpg'),
-(2, 2, 'Chatamari', 'Newari rice crepe topped with minced meat, egg and spices', 180.00, 4.5, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Meat_Chatamari.jpg/960px-Meat_Chatamari.jpg'),
-(2, 2, 'Bara', 'Savory black lentil pancake, plain or with egg', 150.00, 4.4, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Bara_%E2%80%93_Traditional_Newari_Lentil_Pancake_of_Nepal.jpg/960px-Bara_%E2%80%93_Traditional_Newari_Lentil_Pancake_of_Nepal.jpg'),
-(3, 3, 'Dal Bhat Tarkari', 'The national meal - steamed rice, lentil soup, seasonal curry, gundruk and achar', 350.00, 4.8, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Nepali_dal-bhat-tarkari.jpg/960px-Nepali_dal-bhat-tarkari.jpg'),
-(3, 3, 'Gundruk ko Jhol', 'Fermented greens in a light, tangy broth - perfect with rice', 200.00, 4.3, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Gundruk_Jhol.jpg/960px-Gundruk_Jhol.jpg'),
-(3, 3, 'Dhido Set', 'Traditional buckwheat dhido with gundruk soup, ghee and pickle', 250.00, 4.4, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Dhido.jpg/960px-Dhido.jpg'),
-(4, 4, 'Veg Chowmein', 'Wok-tossed noodles with fresh vegetables and Nepali spices', 180.00, 4.5, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Veg_Chowmein.jpg/960px-Veg_Chowmein.jpg'),
-(4, 4, 'Chicken Sekuwa', 'Skewered chicken grilled over charcoal with timur and masala', 400.00, 4.7, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Sekuwa_%28Nepalese_Roasted_Meat%29.jpg/960px-Sekuwa_%28Nepalese_Roasted_Meat%29.jpg'),
-(4, 4, 'Samosa (2 pcs)', 'Crispy fried pastry stuffed with spiced potatoes and peas', 80.00, 4.6, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Samosa_Nepal.jpg/960px-Samosa_Nepal.jpg'),
-(5, 6, 'Masala Chiya', 'Hot milk tea brewed with ginger, cardamom and masala', 50.00, 4.8, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Masala_Chiya.jpg/960px-Masala_Chiya.jpg'),
-(5, 6, 'Juju Dhau', 'The famous King of Curd from Bhaktapur - creamy, sweet hung curd', 150.00, 4.9, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Juju_Dhau_1.jpg/960px-Juju_Dhau_1.jpg'),
-(5, 6, 'Sel Roti', 'Ring-shaped sweet rice bread, crisp outside and soft inside', 90.00, 4.5, 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Sel_roti.jpg/960px-Sel_roti.jpg');
+(1, 1, 'Steam Buff Momo', 'Juicy buffalo momo steamed to perfection, served with tomato achar', 250.00, 4.8, 'assets/images/foods/steam-buff-momo.jpg'),
+(1, 1, 'Jhol Momo', 'Momo swimming in spicy sesame-tomato jhol soup', 280.00, 4.7, 'assets/images/foods/jhol-momo.jpg'),
+(1, 1, 'Chilli Momo', 'Fried momo tossed in fiery chilli sauce with onions and capsicum', 300.00, 4.6, 'assets/images/foods/chilli-momo.jpg'),
+(2, 2, 'Newari Khaja Set', 'Chiura, bhatmas, aloo, tama, achar and grilled meat - the classic Newari platter', 450.00, 4.9, 'assets/images/foods/newari-khaja-set.jpg'),
+(2, 2, 'Chatamari', 'Newari rice crepe topped with minced meat, egg and spices', 180.00, 4.5, 'assets/images/foods/chatamari.jpg'),
+(2, 2, 'Bara', 'Savory black lentil pancake, plain or with egg', 150.00, 4.4, 'assets/images/foods/bara.jpg'),
+(3, 3, 'Dal Bhat Tarkari', 'The national meal - steamed rice, lentil soup, seasonal curry, gundruk and achar', 350.00, 4.8, 'assets/images/foods/dal-bhat-tarkari.jpg'),
+(3, 3, 'Gundruk ko Jhol', 'Fermented greens in a light, tangy broth - perfect with rice', 200.00, 4.3, 'assets/images/foods/gundruk-ko-jhol.jpg'),
+(3, 3, 'Dhido Set', 'Traditional buckwheat dhido with gundruk soup, ghee and pickle', 250.00, 4.4, 'assets/images/foods/dhido-set.jpg'),
+(4, 4, 'Veg Chowmein', 'Wok-tossed noodles with fresh vegetables and Nepali spices', 180.00, 4.5, 'assets/images/foods/veg-chowmein.jpg'),
+(4, 4, 'Chicken Sekuwa', 'Skewered chicken grilled over charcoal with timur and masala', 400.00, 4.7, 'assets/images/foods/chicken-sekuwa.jpg'),
+(4, 4, 'Samosa (2 pcs)', 'Crispy fried pastry stuffed with spiced potatoes and peas', 80.00, 4.6, 'assets/images/foods/samosa.jpg'),
+(5, 6, 'Masala Chiya', 'Hot milk tea brewed with ginger, cardamom and masala', 50.00, 4.8, 'assets/images/foods/masala-chiya.jpg'),
+(5, 6, 'Juju Dhau', 'The famous King of Curd from Bhaktapur - creamy, sweet hung curd', 150.00, 4.9, 'assets/images/foods/juju-dhau.jpg'),
+(5, 6, 'Sel Roti', 'Ring-shaped sweet rice bread, crisp outside and soft inside', 90.00, 4.5, 'assets/images/foods/sel-roti.jpg');

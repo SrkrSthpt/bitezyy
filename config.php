@@ -1,4 +1,7 @@
 <?php
+// Keep PHP dates aligned with Nepal time (MySQL on the local XAMPP install
+// uses the system timezone, which is Asia/Kathmandu).
+date_default_timezone_set('Asia/Kathmandu');
 session_start();
 
 function loadEnv($path) {
@@ -118,16 +121,21 @@ function requireAdmin($returnPath = '/index.php') {
   }
 }
 
+/**
+ * Turn a stored asset path (e.g. "assets/images/foods/jhol-momo.jpg") into a
+ * full URL. Absolute http(s) URLs keep working for items entered by an admin.
+ */
+function assetUrl($path) {
+  if (preg_match('#^(https?:)?//#i', $path)) return $path;
+  return SITE_URL . '/' . ltrim($path, '/');
+}
+
 function foodImageUrl($imageUrl) {
-  return !empty($imageUrl)
-    ? $imageUrl
-    : 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=600';
+  return assetUrl(!empty($imageUrl) ? $imageUrl : 'assets/images/default-food.jpg');
 }
 
 function restaurantImageUrl($imageUrl) {
-  return !empty($imageUrl)
-    ? $imageUrl
-    : 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600';
+  return assetUrl(!empty($imageUrl) ? $imageUrl : 'assets/images/default-restaurant.jpg');
 }
 
 function cartCount() {
