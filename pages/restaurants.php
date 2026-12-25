@@ -2,8 +2,8 @@
 $pageTitle = 'Restaurants';
 require_once __DIR__ . '/../includes/db.php';
 
-$searchRaw = trim($_GET['search'] ?? '');
-$search = sanitize($searchRaw);
+$searchRaw = sanitize($_GET['search'] ?? '');
+$search = $searchRaw;
 
 $sql = "SELECT r.*, COUNT(f.id) AS food_count, ROUND(AVG(f.rating), 1) AS avg_rating FROM restaurants r LEFT JOIN foods f ON f.restaurant_id = r.id";
 $params = [];

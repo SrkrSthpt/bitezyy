@@ -2,8 +2,8 @@
 $pageTitle = 'Browse Foods';
 require_once __DIR__ . '/../includes/db.php';
 
-$searchRaw = trim($_GET['search'] ?? '');
-$search = sanitize($searchRaw);
+$searchRaw = sanitize($_GET['search'] ?? '');
+$search = $searchRaw;
 $categoryId = (int)($_GET['category'] ?? 0);
 $restaurantId = (int)($_GET['restaurant'] ?? 0);
 

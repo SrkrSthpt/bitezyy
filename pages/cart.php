@@ -35,7 +35,7 @@ $total = $subtotal + DELIVERY_FEE;
           <span><?php echo $item['quantity']; ?></span>
           <button onclick="updateCartItem(<?php echo $item['id']; ?>, 1)">+</button>
         </div>
-        <div class="cart-item-price"><?php echo CURRENCY; ?><?php echo number_format($item['subtotal'], 2); ?></div>
+        <div class="cart-item-price" data-subtotal="<?php echo number_format($item['subtotal'], 2, '.', ''); ?>"><?php echo CURRENCY; ?><?php echo number_format($item['subtotal'], 2); ?></div>
         <button class="cart-item-remove" onclick="removeCartItem(<?php echo $item['id']; ?>)">
           <i class="fas fa-trash-alt"></i>
         </button>

@@ -116,17 +116,57 @@ function addToCart(foodId, button) {
   .catch(() => showToast('Network error', 'error'));
 }
 
+const MAX_CART_QUANTITY = 99;
+const cartUpdateQueues = {};
+
 function updateCartItem(foodId, change) {
   const qtySpan = document.querySelector(`.cart-item-qty[data-id="${foodId}"] span`);
   const row = document.querySelector(`.cart-item[data-id="${foodId}"]`);
-  if (!qtySpan) return;
+  if (!qtySpan || !row) return;
 
-  let qty = parseInt(qtySpan.textContent) + change;
-  if (qty < 1) { removeCartItem(foodId); return; }
+  let state = cartUpdateQueues[foodId];
+  if (!state) {
+    state = cartUpdateQueues[foodId] = {
+      inFlight: false,
+      desired: parseInt(qtySpan.textContent, 10) || 0
+    };
+  }
 
+  let next = state.desired + change;
+  if (next > MAX_CART_QUANTITY) next = MAX_CART_QUANTITY;
+  if (next < 1) next = 0;
+  if (next === state.desired) {
+    if (next === 0 && !state.inFlight) {
+      delete cartUpdateQueues[foodId];
+      removeCartItem(foodId);
+    }
+    return;
+  }
+
+  state.desired = next;
+  qtySpan.textContent = next > 0 ? next : 0;
+  if (next === 0 && !state.inFlight) {
+    delete cartUpdateQueues[foodId];
+    removeCartItem(foodId);
+    return;
+  }
+  flushCartUpdate(foodId);
+}
+
+function flushCartUpdate(foodId) {
+  const state = cartUpdateQueues[foodId];
+  if (!state || state.inFlight) return;
+  if (state.desired < 1) {
+    delete cartUpdateQueues[foodId];
+    removeCartItem(foodId);
+    return;
+  }
+
+  const sending = state.desired;
   const formData = new FormData();
   formData.append('food_id', foodId);
-  formData.append('quantity', qty);
+  formData.append('quantity', sending);
+  state.inFlight = true;
 
   apiFetch(BASE_URL + '/api/update-cart.php', {
     method: 'POST',
@@ -134,26 +174,46 @@ function updateCartItem(foodId, change) {
   })
   .then(r => r.json())
   .then(data => {
-    if (data.success) {
-      if (typeof data.quantity === 'number') {
-        if (data.quantity < 1) { removeCartItem(foodId); return; }
-        qty = data.quantity;
-      }
-      qtySpan.textContent = qty;
-      if (row) {
-        const priceEl = row.querySelector('.cart-item-price');
-        if (priceEl && data.item_total) {
-          priceEl.textContent = CURRENCY + parseFloat(data.item_total).toFixed(2);
-        }
-      }
-      updateCartSummary();
-      updateCartCount();
+    state.inFlight = false;
+    if (cartUpdateQueues[foodId] !== state) return;
+    if (!data.success) {
+      delete cartUpdateQueues[foodId];
+      showToast(data.message || 'Could not update cart', 'error');
+      return;
     }
+    if (state.desired !== sending) {
+      flushCartUpdate(foodId);
+      return;
+    }
+    delete cartUpdateQueues[foodId];
+    if (data.quantity < 1) {
+      removeCartItem(foodId);
+      return;
+    }
+    const qtySpan = document.querySelector(`.cart-item-qty[data-id="${foodId}"] span`);
+    if (qtySpan) qtySpan.textContent = data.quantity;
+    const row = document.querySelector(`.cart-item[data-id="${foodId}"]`);
+    if (row && data.item_total) {
+      const priceEl = row.querySelector('.cart-item-price');
+      if (priceEl) {
+        const total = parseFloat(data.item_total).toFixed(2);
+        priceEl.textContent = CURRENCY + total;
+        priceEl.dataset.subtotal = total;
+      }
+    }
+    updateCartSummary();
+    updateCartCount();
   })
-  .catch(() => {});
+  .catch(() => {
+    state.inFlight = false;
+    if (cartUpdateQueues[foodId] !== state) return;
+    delete cartUpdateQueues[foodId];
+    showToast('Network error', 'error');
+  });
 }
 
 function removeCartItem(foodId) {
+  delete cartUpdateQueues[foodId];
   const row = document.querySelector(`.cart-item[data-id="${foodId}"]`);
   if (row) {
     row.classList.add('removing');
@@ -184,9 +244,13 @@ function updateCartSummary() {
 
   items.forEach(item => {
     const priceEl = item.querySelector('.cart-item-price');
-    if (priceEl) {
-      subtotal += parseFloat(priceEl.textContent.replace(/[^\d.]/g, '')) || 0;
+    if (!priceEl) return;
+    if (priceEl.dataset.subtotal !== undefined) {
+      subtotal += parseFloat(priceEl.dataset.subtotal) || 0;
+      return;
     }
+    const match = priceEl.textContent.match(/\d+(?:\.\d+)?/);
+    subtotal += match ? parseFloat(match[0]) : 0;
   });
 
   if (subtotalEl) subtotalEl.textContent = CURRENCY + subtotal.toFixed(2);
@@ -260,7 +324,7 @@ function initForms() {
       if (!valid) e.preventDefault();
     });
 
-    this.querySelectorAll('input').forEach(input => {
+    form.querySelectorAll('input').forEach(input => {
       input.addEventListener('input', function() {
         const group = this.closest('.form-group');
         if (!group) return;
@@ -291,6 +355,12 @@ function initModals() {
     overlay.addEventListener('click', function(e) {
       if (e.target === this) this.classList.remove('active');
     });
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape' || e.key === 'Esc') {
+      document.querySelectorAll('.modal-overlay.active').forEach(overlay => overlay.classList.remove('active'));
+    }
   });
 }
 
